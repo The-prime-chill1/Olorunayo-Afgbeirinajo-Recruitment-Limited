@@ -1,0 +1,127 @@
+/* Glassmorphic Candidate Forms & Timeline Styles */
+
+.wizard-steps {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 36px;
+  flex-wrap: wrap;
+}
+
+.wizard-step {
+  font-size: 12.5px;
+  color: var(--slate-400);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all var(--transition-fast);
+}
+
+.wizard-step span {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.wizard-step.active {
+  color: var(--gold-300);
+  background: rgba(207, 168, 78, 0.15);
+  border-color: var(--gold-400);
+}
+
+.wizard-step.active span, .wizard-step.done span {
+  background: var(--gold-500);
+  color: #040812;
+}
+
+.wizard-step.done {
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.completion-card {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 24px 26px;
+  background: var(--glass-bg-dark);
+  backdrop-filter: var(--glass-blur);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow-dark);
+}
+
+.completion-bar {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.completion-bar div {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-500) 0%, #10b981 100%);
+  transition: width 0.4s ease;
+}
+
+.dash-timeline {
+  margin-top: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--glass-bg-dark);
+  backdrop-filter: var(--glass-blur);
+}
+
+.dash-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.15s ease;
+}
+
+.dash-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.dash-row:last-child {
+  border-bottom: none;
+}
+
+.dash-stage {
+  font-size: 14.5px;
+  color: var(--white);
+  font-weight: 600;
+}
+
+.dash-status {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 700px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

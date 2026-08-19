@@ -1,0 +1,10 @@
+/* Legacy Home.css — replaced by glassmorphism index.css design system.
+   Kept as a namespace safety file. All Home styles now live in index.css. */
+
+.seal-spin {
+  animation: sealRotate 45s linear infinite;
+}
+
+@keyframes sealRotate {
+  to { transform: rotate(360deg); }
+}
