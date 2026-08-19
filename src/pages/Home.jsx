@@ -4,8 +4,10 @@ import { COMPANY_INFO, COUNTRIES, WHY_CHOOSE_US } from "../data";
 import { Icon } from "../components/Icons";
 import { usePlatform } from "../context/PlatformContext";
 
+import userHeroFlags from "C:/Users/Hp/.gemini/antigravity-ide/brain/59182610-6bbd-4a03-9a6a-448058021f8a/.user_uploaded/media_1787167731662.png";
+
 // High-resolution image assets for courses & hero visual
-const heroStudent = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80";
+const heroStudent = userHeroFlags;
 const teamCollaborate = "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80";
 const pathwayUiUx = "https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?auto=format&fit=crop&w=600&q=80";
 const pathwayReact = "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=600&q=80";
@@ -141,143 +143,280 @@ export default function Home() {
     <div style={{ background: "#ffffff", color: "#1e293b", overflowX: "hidden" }}>
 
       {/* =========================================================================
-          1. HERO SECTION (Empower Your Career, Master New Skills)
+          1. HERO SECTION (Empower Your Global Career, Work Worldwide)
           ========================================================================= */}
       <section style={{
         position: "relative",
         background: "linear-gradient(180deg, #f8fafc 0%, #ffffff 100%)",
-        padding: "4rem 0 5rem 0",
+        padding: "4.5rem 0 5.5rem 0",
         overflow: "hidden",
       }}>
-        <div className="container">
+        {/* Subtle background glow effect */}
+        <div style={{
+          position: "absolute",
+          top: "10%",
+          right: "5%",
+          width: "450px",
+          height: "450px",
+          background: "radial-gradient(circle, rgba(132, 204, 22, 0.12) 0%, rgba(59, 130, 246, 0.08) 50%, transparent 70%)",
+          borderRadius: "50%",
+          filter: "blur(60px)",
+          pointerEvents: "none",
+          zIndex: 0,
+        }} />
+
+        <div className="container" style={{ position: "relative", zIndex: 1 }}>
           <div style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-            gap: "3.5rem",
+            gap: "4rem",
             alignItems: "center",
           }}>
 
             {/* Left Content */}
             <div>
-              <h1 style={{
-                fontSize: "clamp(2.4rem, 4.5vw, 3.75rem)",
-                fontWeight: 800,
-                color: "#0f172a",
-                lineHeight: 1.15,
-                letterSpacing: "-0.025em",
+              {/* Trust Tag */}
+              <div style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.5rem",
+                background: "rgba(132, 204, 22, 0.15)",
+                border: "1px solid rgba(132, 204, 22, 0.4)",
+                padding: "0.35rem 0.9rem",
+                borderRadius: "9999px",
                 marginBottom: "1.25rem",
               }}>
-                Empower Your Career,<br />
-                <span style={{ color: "#84cc16" }}>Master New Skills.</span>
+                <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#84cc16", display: "inline-block", boxShadow: "0 0 8px #84cc16" }} />
+                <span style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#4d7c0f", letterSpacing: "0.02em", textTransform: "uppercase" }}>
+                  Verified International Recruitment Agency
+                </span>
+              </div>
+
+              <h1 style={{
+                fontSize: "clamp(2.4rem, 4.5vw, 3.75rem)",
+                fontWeight: 900,
+                color: "#0f172a",
+                lineHeight: 1.15,
+                letterSpacing: "-0.03em",
+                marginBottom: "1.25rem",
+              }}>
+                Connecting Qualified Talent with<br />
+                <span style={{
+                  background: "linear-gradient(135deg, #65a30d 0%, #84cc16 60%, #10b981 100%)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  display: "inline-block",
+                }}>
+                  Global Opportunities.
+                </span>
               </h1>
 
               <p style={{
                 fontSize: "1.0625rem",
-                color: "#64748b",
-                lineHeight: 1.65,
+                color: "#475569",
+                lineHeight: 1.7,
                 marginBottom: "2.25rem",
-                maxWidth: "520px",
+                maxWidth: "540px",
               }}>
-                Connect with top employers and level up with premium courses and international recruitment pathways. The all-in-one platform for professional growth.
+                Join thousands of healthcare, tech, engineering, and qualified specialists relocating to the <strong>United Kingdom, Canada, United States, Europe, and Australia</strong> with verified work visas &amp; Certificate of Sponsorship (CoS).
               </p>
 
               {/* Action Buttons: Green Pill + Dark Pill */}
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1rem" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1rem", marginBottom: "2rem" }}>
                 <Link
                   to="/jobs"
                   style={{
-                    background: "#84cc16",
+                    background: "linear-gradient(135deg, #84cc16 0%, #65a30d 100%)",
                     color: "#ffffff",
                     fontWeight: 700,
-                    fontSize: "0.9375rem",
-                    padding: "0.85rem 2rem",
+                    fontSize: "0.95rem",
+                    padding: "0.9rem 2.25rem",
                     borderRadius: "9999px",
-                    boxShadow: "0 4px 14px rgba(132, 204, 22, 0.4)",
-                    transition: "all 0.15s ease",
+                    boxShadow: "0 6px 20px rgba(132, 204, 22, 0.4)",
+                    transition: "all 0.2s ease",
                     display: "inline-flex",
                     alignItems: "center",
-                    gap: "0.5rem",
+                    gap: "0.6rem",
                   }}
                 >
-                  Find your dream Job
+                  <Icon name="search" size={17} />
+                  Explore Global Vacancies
                 </Link>
 
                 <Link
-                  to="/services"
+                  to="/candidate/register"
+                  onClick={() => setActiveRole("candidate")}
                   style={{
                     background: "#0f172a",
                     color: "#ffffff",
                     fontWeight: 700,
-                    fontSize: "0.9375rem",
-                    padding: "0.85rem 2rem",
+                    fontSize: "0.95rem",
+                    padding: "0.9rem 2.25rem",
                     borderRadius: "9999px",
-                    transition: "all 0.15s ease",
+                    boxShadow: "0 4px 14px rgba(15, 23, 42, 0.2)",
+                    transition: "all 0.2s ease",
                     display: "inline-flex",
                     alignItems: "center",
-                    gap: "0.5rem",
+                    gap: "0.6rem",
                   }}
                 >
-                  Browse Courses
+                  <Icon name="userPlus" size={17} />
+                  Start 12-Stage Pathway
                 </Link>
+              </div>
+
+              {/* Micro Trust Proof */}
+              <div style={{ display: "flex", alignItems: "center", gap: "1.5rem", flexWrap: "wrap", fontSize: "0.8125rem", color: "#64748b" }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                  <Icon name="checkCircle" size={16} color="#16a34a" /> 100% Ethical Recruitment
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                  <Icon name="checkCircle" size={16} color="#16a34a" /> Visa &amp; Relocation Support
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                  <Icon name="checkCircle" size={16} color="#16a34a" /> Verified Sponsoring Employers
+                </span>
               </div>
             </div>
 
-            {/* Right Visual: Student with Backpack & Floating Badges */}
+            {/* Right Visual: Global Flags & Globe Showcase */}
             <div style={{ position: "relative", display: "flex", justifyContent: "center" }}>
               
-              {/* Green Circular Outline Accent */}
+              {/* Decorative Glowing Rings */}
               <div style={{
                 position: "absolute",
-                top: "-15px",
-                right: "12%",
-                width: "120px",
-                height: "120px",
+                top: "-20px",
+                right: "-10px",
+                width: "160px",
+                height: "160px",
                 borderRadius: "50%",
-                border: "4px solid #84cc16",
+                border: "4px solid rgba(132, 204, 22, 0.4)",
+                zIndex: 1,
+                pointerEvents: "none",
+              }} />
+              
+              <div style={{
+                position: "absolute",
+                bottom: "-15px",
+                left: "-15px",
+                width: "100px",
+                height: "100px",
+                borderRadius: "50%",
+                border: "3px dashed rgba(59, 130, 246, 0.3)",
                 zIndex: 1,
                 pointerEvents: "none",
               }} />
 
-              {/* Main Photo Container */}
+              {/* Main Photo Container with Glassmorphism Border */}
               <div style={{
                 position: "relative",
                 borderRadius: "32px",
                 overflow: "hidden",
-                boxShadow: "0 20px 50px rgba(0, 0, 0, 0.12)",
-                maxWidth: "480px",
+                boxShadow: "0 25px 60px -15px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.08)",
+                maxWidth: "500px",
                 width: "100%",
                 zIndex: 2,
+                background: "#ffffff",
               }}>
                 <img
                   src={heroStudent}
-                  alt="Student Empowering Career"
+                  alt="International Flags and Global Recruitment Pathways"
                   style={{
                     width: "100%",
-                    height: "440px",
+                    height: "460px",
                     objectFit: "cover",
+                    objectPosition: "center",
                     display: "block",
+                    transform: "scale(1.01)",
+                    transition: "transform 0.5s ease",
                   }}
                 />
+
+                {/* Subtle gradient overlay at bottom for depth */}
+                <div style={{
+                  position: "absolute",
+                  inset: 0,
+                  background: "linear-gradient(180deg, transparent 65%, rgba(15, 23, 42, 0.45) 100%)",
+                  pointerEvents: "none",
+                }} />
+
+                {/* Bottom Card Inside Image */}
+                <div style={{
+                  position: "absolute",
+                  bottom: "1rem",
+                  left: "1rem",
+                  right: "1rem",
+                  background: "rgba(255, 255, 255, 0.92)",
+                  backdropFilter: "blur(12px)",
+                  WebkitBackdropFilter: "blur(12px)",
+                  borderRadius: "16px",
+                  padding: "0.75rem 1rem",
+                  border: "1px solid rgba(255, 255, 255, 0.6)",
+                  boxShadow: "0 8px 24px rgba(0, 0, 0, 0.15)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  zIndex: 3,
+                }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+                    <div style={{
+                      width: "36px",
+                      height: "36px",
+                      borderRadius: "10px",
+                      background: "linear-gradient(135deg, #84cc16 0%, #65a30d 100%)",
+                      color: "#ffffff",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}>
+                      <Icon name="globe" size={20} />
+                    </div>
+                    <div>
+                      <strong style={{ fontSize: "0.875rem", color: "#0f172a", display: "block" }}>
+                        Global Mobility Network
+                      </strong>
+                      <span style={{ fontSize: "0.75rem", color: "#64748b" }}>
+                        UK · Canada · USA · EU · Aus
+                      </span>
+                    </div>
+                  </div>
+                  <Link
+                    to="/global-opportunities"
+                    style={{
+                      fontSize: "0.75rem",
+                      fontWeight: 700,
+                      color: "#65a30d",
+                      background: "rgba(132, 204, 22, 0.15)",
+                      padding: "0.35rem 0.75rem",
+                      borderRadius: "8px",
+                      textDecoration: "none",
+                    }}
+                  >
+                    View 50+ Countries &rarr;
+                  </Link>
+                </div>
               </div>
 
-              {/* Floating Badge Top-Right: 500+ Courses */}
+              {/* Floating Badge Top-Right: 50+ Global Destinations */}
               <div style={{
                 position: "absolute",
-                top: "15%",
-                right: "0%",
-                background: "#ffffff",
-                padding: "0.5rem 1rem",
+                top: "10%",
+                right: "-5%",
+                background: "rgba(255, 255, 255, 0.95)",
+                backdropFilter: "blur(10px)",
+                padding: "0.65rem 1.1rem",
                 borderRadius: "9999px",
-                boxShadow: "0 10px 30px rgba(0, 0, 0, 0.12)",
-                border: "1px solid #e2e8f0",
+                boxShadow: "0 12px 32px rgba(0, 0, 0, 0.14)",
+                border: "1px solid rgba(226, 232, 240, 0.8)",
                 display: "flex",
                 alignItems: "center",
-                gap: "0.5rem",
-                zIndex: 3,
+                gap: "0.6rem",
+                zIndex: 4,
+                animation: "pulse 3s ease-in-out infinite",
               }}>
                 <div style={{
-                  width: "28px",
-                  height: "28px",
+                  width: "32px",
+                  height: "32px",
                   borderRadius: "50%",
                   background: "#dcfce7",
                   color: "#16a34a",
@@ -285,32 +424,33 @@ export default function Home() {
                   alignItems: "center",
                   justifyContent: "center",
                 }}>
-                  <Icon name="award" size={16} />
+                  <Icon name="award" size={18} />
                 </div>
                 <div>
-                  <strong style={{ fontSize: "0.875rem", color: "#0f172a", display: "block", lineHeight: 1.1 }}>500+</strong>
-                  <span style={{ fontSize: "0.6875rem", color: "#64748b" }}>Courses</span>
+                  <strong style={{ fontSize: "0.9375rem", color: "#0f172a", display: "block", lineHeight: 1.1 }}>50+</strong>
+                  <span style={{ fontSize: "0.6875rem", color: "#64748b", fontWeight: 600 }}>Destination Countries</span>
                 </div>
               </div>
 
-              {/* Floating Badge Bottom-Left: 10000+ Active Job */}
+              {/* Floating Badge Bottom-Left: 10,000+ Active Vacancies */}
               <div style={{
                 position: "absolute",
-                bottom: "10%",
-                left: "-2%",
-                background: "#ffffff",
-                padding: "0.5rem 1rem",
+                top: "45%",
+                left: "-6%",
+                background: "rgba(255, 255, 255, 0.95)",
+                backdropFilter: "blur(10px)",
+                padding: "0.65rem 1.1rem",
                 borderRadius: "9999px",
-                boxShadow: "0 10px 30px rgba(0, 0, 0, 0.12)",
-                border: "1px solid #e2e8f0",
+                boxShadow: "0 12px 32px rgba(0, 0, 0, 0.14)",
+                border: "1px solid rgba(226, 232, 240, 0.8)",
                 display: "flex",
                 alignItems: "center",
-                gap: "0.5rem",
-                zIndex: 3,
+                gap: "0.6rem",
+                zIndex: 4,
               }}>
                 <div style={{
-                  width: "28px",
-                  height: "28px",
+                  width: "32px",
+                  height: "32px",
                   borderRadius: "50%",
                   background: "#fef3c7",
                   color: "#d97706",
@@ -318,11 +458,11 @@ export default function Home() {
                   alignItems: "center",
                   justifyContent: "center",
                 }}>
-                  <Icon name="briefcase" size={16} />
+                  <Icon name="briefcase" size={18} />
                 </div>
                 <div>
-                  <strong style={{ fontSize: "0.875rem", color: "#0f172a", display: "block", lineHeight: 1.1 }}>10000+</strong>
-                  <span style={{ fontSize: "0.6875rem", color: "#64748b" }}>Active Job</span>
+                  <strong style={{ fontSize: "0.9375rem", color: "#0f172a", display: "block", lineHeight: 1.1 }}>10,000+</strong>
+                  <span style={{ fontSize: "0.6875rem", color: "#64748b", fontWeight: 600 }}>Verified Global Jobs</span>
                 </div>
               </div>
 
