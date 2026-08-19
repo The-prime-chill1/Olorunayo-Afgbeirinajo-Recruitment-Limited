@@ -4,10 +4,8 @@ import { COMPANY_INFO, COUNTRIES, WHY_CHOOSE_US } from "../data";
 import { Icon } from "../components/Icons";
 import { usePlatform } from "../context/PlatformContext";
 
-import userHeroFlags from "C:/Users/Hp/.gemini/antigravity-ide/brain/59182610-6bbd-4a03-9a6a-448058021f8a/.user_uploaded/media_1787167731662.png";
-
-// High-resolution image assets for courses & hero visual
-const heroStudent = userHeroFlags;
+// High-resolution image assets for global recruitment & hero visual
+const heroStudent = "https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=1200&q=80";
 const teamCollaborate = "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80";
 const pathwayUiUx = "https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?auto=format&fit=crop&w=600&q=80";
 const pathwayReact = "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=600&q=80";
@@ -29,73 +27,79 @@ export default function Home() {
     }
   };
 
-  // 6 Recommended Jobs matching mockup cards
+  // High-demand International Recommended Jobs focusing on Healthcare, Nursing & Global Shortage Professions
   const RECOMMENDED_JOBS = [
     {
       id: "rec-1",
-      company: "DesignStudio Co.",
-      avatarColor: "#f59e0b",
-      role: "Senior Full Stack Developer",
-      desc: "We are looking for a frontend expert to lead our React team...",
-      tags: ["React", "Node.js", "AWS", "TypeScript"],
-      location: "Remote",
-      salary: "$120K - $150K",
-      type: "Full Time",
+      company: "St. Jude Healthcare NHS Trust",
+      avatarColor: "#0284c7",
+      role: "Registered Staff Nurse (Med-Surg / Adult)",
+      desc: "Compassionate bedside care, patient assessment, and medication administration with full UK Certificate of Sponsorship (CoS) & OSCE support.",
+      tags: ["NHS Band 5", "Nursing", "CoS Visa", "United Kingdom"],
+      location: "Manchester, UK",
+      salary: "£32,000 - £38,500",
+      type: "Full Time Permanent",
+      field: "Healthcare & Medical",
     },
     {
       id: "rec-2",
-      company: "Data Analytics Pro",
-      avatarColor: "#3b82f6",
-      role: "Data Analyst",
-      desc: "Driving growth through innovative digital marketing strategies...",
-      tags: ["Python", "SQL", "Excel", "Tableau"],
-      location: "El paso, TX",
-      salary: "$100K - $115K",
-      type: "Full Time",
+      company: "Maple Ridge Health Communities",
+      avatarColor: "#16a34a",
+      role: "Senior Care Specialist & Health Lead",
+      desc: "Leading daily clinical care and assisted living support for senior residents. LMIA work permit support with provincial nomination pathway.",
+      tags: ["LMIA Approved", "Elderly Care", "Health Science", "Canada"],
+      location: "Calgary, Canada",
+      salary: "$58,000 - $68,000 CAD",
+      type: "Full Time Permanent",
+      field: "Healthcare & Medical",
     },
     {
       id: "rec-3",
-      company: "TechFlow System",
-      avatarColor: "#10b981",
-      role: "Senior Engineer Developer",
-      desc: "We are looking for a frontend expert to lead our React team...",
-      tags: ["React", "Node.js", "AWS", "TypeScript"],
-      location: "New York, NY",
-      salary: "$140K - $180K",
-      type: "Full Time",
+      company: "Melbourne Regional Health Authority",
+      avatarColor: "#dc2626",
+      role: "Critical Care & ICU Specialist Nurse",
+      desc: "Intensive care monitoring and advanced life support nursing. Subclass 482 Visa sponsorship with relocation flight allowance.",
+      tags: ["ICU / Critical", "AHPRA Eligible", "Subclass 482", "Australia"],
+      location: "Melbourne, Australia",
+      salary: "$82,000 - $96,000 AUD",
+      type: "Full Time Permanent",
+      field: "Healthcare & Medical",
     },
     {
       id: "rec-4",
-      company: "CyberSecure System",
-      avatarColor: "#ef4444",
-      role: "CyberSecurity Specialist",
-      desc: "Join our security team to build secure interfaces for global clients...",
-      tags: ["CISSP", "PT", "NS", "Cloud"],
-      location: "Austin, TX",
-      salary: "$100K - $140K",
-      type: "Full Time",
+      company: "Dublin Central University Hospital",
+      avatarColor: "#7c3aed",
+      role: "Clinical Pharmacist & Dispensary Lead",
+      desc: "Inpatient prescription validation, clinical drug safety audits, and patient pharmacology consultations in a leading teaching hospital.",
+      tags: ["PSI Registered", "Clinical Pharma", "Critical Skills", "Ireland"],
+      location: "Dublin, Ireland",
+      salary: "€54,000 - €66,000 EUR",
+      type: "Full Time Permanent",
+      field: "Healthcare & Medical",
     },
     {
       id: "rec-5",
-      company: "ProductMind Inc.",
-      avatarColor: "#8b5cf6",
-      role: "Product Manager",
-      desc: "Join our Product team to promote products for global clients...",
-      tags: ["Agile", "RoadMap", "Stakeholder AI", "SaaS"],
-      location: "Seattle, WA",
-      salary: "$110K - $150K",
-      type: "Full Time",
+      company: "NorthWest Diagnostic Laboratories",
+      avatarColor: "#059669",
+      role: "Medical Laboratory Scientist (Hematology)",
+      desc: "Diagnostic pathology testing, blood grouping, and laboratory quality control with HCPC registration guidance.",
+      tags: ["HCPC Eligible", "Pathology", "Skilled Worker", "United Kingdom"],
+      location: "Leeds, UK",
+      salary: "£36,000 - £44,000",
+      type: "Full Time Permanent",
+      field: "Healthcare & Medical",
     },
     {
       id: "rec-6",
-      company: "MarketMasters LLC",
-      avatarColor: "#ec4899",
-      role: "Digital Marketing Manager",
-      desc: "Driving growth through innovative digital marketing strategies...",
-      tags: ["SEO", "Social M", "Content", "Analytics"],
-      location: "New York, NY",
-      salary: "$140K - $180K",
-      type: "Full Time",
+      company: "Auckland Regional Health Board",
+      avatarColor: "#ea580c",
+      role: "Physiotherapist & Rehabilitation Specialist",
+      desc: "Post-operative orthopedic rehabilitation and musculoskeletal physical therapy under New Zealand Green List fast-track residency.",
+      tags: ["Physiotherapy", "Green List Visa", "Healthcare", "New Zealand"],
+      location: "Auckland, New Zealand",
+      salary: "$75,000 - $88,000 NZD",
+      type: "Full Time Permanent",
+      field: "Healthcare & Medical",
     },
   ];
 
@@ -661,24 +665,32 @@ export default function Home() {
           {/* Section Header */}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "2.5rem", flexWrap: "wrap", gap: "1rem" }}>
             <div>
+              <span style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#65a30d", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: "0.25rem" }}>
+                Visa-Sponsored Openings
+              </span>
               <h2 style={{ fontSize: "1.875rem", fontWeight: 800, color: "#0f172a", margin: 0 }}>
-                Recommended Jobs
+                Featured Healthcare &amp; Global Vacancies
               </h2>
             </div>
             <Link
               to="/jobs"
               style={{
                 border: "1px solid #cbd5e1",
-                padding: "0.45rem 1.25rem",
+                padding: "0.55rem 1.35rem",
                 borderRadius: "9999px",
-                color: "#334155",
+                color: "#1e293b",
                 fontSize: "0.875rem",
-                fontWeight: 600,
+                fontWeight: 700,
                 background: "#ffffff",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.04)",
                 transition: "all 0.15s ease",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.4rem",
               }}
             >
-              View Jobs
+              <Icon name="search" size={14} color="#65a30d" />
+              View All 10,000+ Jobs
             </Link>
           </div>
 
