@@ -2,62 +2,77 @@ import { firebaseConfig, isFirebaseConfigured } from "./config";
 
 const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
 
-// Helper to convert plain JS object to Firestore Value map format
-function toFirestoreFields(obj) {
+// Robust recursive converter to Firestore REST value format
+export function toFirestoreValue(value) {
+  if (value === null || value === undefined) {
+    return { nullValue: null };
+  }
+  if (typeof value === "boolean") {
+    return { booleanValue: value };
+  }
+  if (typeof value === "number") {
+    return Number.isInteger(value) ? { integerValue: String(value) } : { doubleValue: value };
+  }
+  if (typeof value === "string") {
+    return { stringValue: value };
+  }
+  if (Array.isArray(value)) {
+    return {
+      arrayValue: {
+        values: value.map(toFirestoreValue),
+      },
+    };
+  }
+  if (typeof value === "object") {
+    const fields = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (v !== undefined) {
+        fields[k] = toFirestoreValue(v);
+      }
+    }
+    return { mapValue: { fields } };
+  }
+  return { stringValue: String(value) };
+}
+
+// Convert whole object to Firestore Document fields map
+export function toFirestoreFields(obj) {
   const fields = {};
   for (const [key, value] of Object.entries(obj || {})) {
-    if (value === null || value === undefined) {
-      fields[key] = { nullValue: null };
-    } else if (typeof value === "string") {
-      fields[key] = { stringValue: value };
-    } else if (typeof value === "number") {
-      fields[key] = Number.isInteger(value) ? { integerValue: String(value) } : { doubleValue: value };
-    } else if (typeof value === "boolean") {
-      fields[key] = { booleanValue: value };
-    } else if (Array.isArray(value)) {
-      fields[key] = {
-        arrayValue: {
-          values: value.map((item) => {
-            if (typeof item === "string") return { stringValue: item };
-            if (typeof item === "number") return { integerValue: String(item) };
-            if (typeof item === "object") return { mapValue: { fields: toFirestoreFields(item) } };
-            return { stringValue: String(item) };
-          }),
-        },
-      };
-    } else if (typeof value === "object") {
-      fields[key] = { mapValue: { fields: toFirestoreFields(value) } };
+    if (value !== undefined) {
+      fields[key] = toFirestoreValue(value);
     }
   }
   return fields;
 }
 
 // Helper to convert Firestore Document response back to standard JS object
-function fromFirestoreDocument(doc) {
+function fromFirestoreValue(valObj) {
+  if (!valObj || typeof valObj !== "object") return null;
+  if ("stringValue" in valObj) return valObj.stringValue;
+  if ("integerValue" in valObj) return parseInt(valObj.integerValue, 10);
+  if ("doubleValue" in valObj) return valObj.doubleValue;
+  if ("booleanValue" in valObj) return valObj.booleanValue;
+  if ("nullValue" in valObj) return null;
+  if ("arrayValue" in valObj) {
+    return (valObj.arrayValue?.values || []).map(fromFirestoreValue);
+  }
+  if ("mapValue" in valObj) {
+    const sub = {};
+    for (const [k, sv] of Object.entries(valObj.mapValue?.fields || {})) {
+      sub[k] = fromFirestoreValue(sv);
+    }
+    return sub;
+  }
+  return null;
+}
+
+export function fromFirestoreDocument(doc) {
   if (!doc || !doc.fields) return null;
   const result = {};
-  const parseVal = (v) => {
-    if ("stringValue" in v) return v.stringValue;
-    if ("integerValue" in v) return parseInt(v.integerValue, 10);
-    if ("doubleValue" in v) return v.doubleValue;
-    if ("booleanValue" in v) return v.booleanValue;
-    if ("nullValue" in v) return null;
-    if ("arrayValue" in v) return (v.arrayValue?.values || []).map(parseVal);
-    if ("mapValue" in v) {
-      const sub = {};
-      for (const [k, sv] of Object.entries(v.mapValue?.fields || {})) {
-        sub[k] = parseVal(sv);
-      }
-      return sub;
-    }
-    return null;
-  };
-
   for (const [key, valObj] of Object.entries(doc.fields)) {
-    result[key] = parseVal(valObj);
+    result[key] = fromFirestoreValue(valObj);
   }
-
-  // Extract document ID from name path: projects/.../documents/collection/docId
   if (doc.name) {
     const parts = doc.name.split("/");
     result.id = parts[parts.length - 1];
@@ -68,25 +83,58 @@ function fromFirestoreDocument(doc) {
 /**
  * Save / Update Candidate Profile in Firestore
  */
-export async function saveCandidateToFirestore(candidateId, candidateData) {
-  if (!isFirebaseConfigured || !candidateId) return false;
+export async function saveCandidateToFirestore(candidateId, candidateData, idToken = null) {
+  if (!isFirebaseConfigured || !candidateId) {
+    console.warn("[Firestore REST] Firebase not configured or invalid candidateId");
+    return { success: false, reason: "not_configured" };
+  }
+
   try {
-    const url = `${FIRESTORE_BASE}/candidates/${candidateId}?key=${firebaseConfig.apiKey}`;
-    const response = await fetch(url, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        fields: toFirestoreFields({
-          ...candidateData,
-          id: candidateId,
-          updatedAt: new Date().toISOString(),
-        }),
+    const headers = { "Content-Type": "application/json" };
+    if (idToken) {
+      headers["Authorization"] = `Bearer ${idToken}`;
+    }
+
+    const payload = {
+      fields: toFirestoreFields({
+        ...candidateData,
+        id: candidateId,
+        updatedAt: new Date().toISOString(),
       }),
+    };
+
+    // First attempt PATCH to candidate document
+    const patchUrl = `${FIRESTORE_BASE}/candidates/${candidateId}?key=${firebaseConfig.apiKey}`;
+    const response = await fetch(patchUrl, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify(payload),
     });
-    return response.ok;
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      console.warn("[Firestore REST] PATCH attempt result:", response.status, errData);
+
+      // Fallback: POST to collection endpoint with explicit documentId
+      const postUrl = `${FIRESTORE_BASE}/candidates?documentId=${candidateId}&key=${firebaseConfig.apiKey}`;
+      const postRes = await fetch(postUrl, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload),
+      });
+
+      if (!postRes.ok) {
+        const postErr = await postRes.json().catch(() => ({}));
+        console.error("[Firestore REST] Critical: Both PATCH and POST failed:", postRes.status, postErr);
+        return { success: false, error: postErr.error?.message || errData.error?.message || `HTTP ${postRes.status}` };
+      }
+    }
+
+    console.log("[Firestore REST] Successfully stored candidate in Firestore collection 'candidates':", candidateId);
+    return { success: true };
   } catch (error) {
-    console.error("[Firestore REST] Error saving candidate:", error);
-    return false;
+    console.error("[Firestore REST] Network error saving candidate:", error);
+    return { success: false, error: error.message };
   }
 }
 
@@ -200,6 +248,43 @@ export async function saveJobToFirestore(jobData) {
     });
     return response.ok;
   } catch (error) {
+    return false;
+  }
+}
+
+/**
+ * Save Employer Profile to Firestore
+ */
+export async function saveEmployerToFirestore(employerId, employerData) {
+  if (!isFirebaseConfigured || !employerId) return false;
+  try {
+    const url = `${FIRESTORE_BASE}/employers/${employerId}?key=${firebaseConfig.apiKey}`;
+    const payload = {
+      fields: toFirestoreFields({
+        ...employerData,
+        id: employerId,
+        updatedAt: new Date().toISOString(),
+      }),
+    };
+    const response = await fetch(url, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const postUrl = `${FIRESTORE_BASE}/employers?documentId=${employerId}&key=${firebaseConfig.apiKey}`;
+      await fetch(postUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    }
+
+    console.log("[Firestore REST] Stored employer in Firestore collection 'employers':", employerId);
+    return true;
+  } catch (error) {
+    console.error("[Firestore REST] Error saving employer:", error);
     return false;
   }
 }

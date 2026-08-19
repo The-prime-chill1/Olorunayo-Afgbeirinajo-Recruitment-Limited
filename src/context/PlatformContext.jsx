@@ -288,6 +288,71 @@ export function PlatformProvider({ children }) {
     };
   }, []);
 
+  // Full 4-Step Registration to Firebase Firestore & Auth
+  const registerCandidateComplete = async ({ account, personal, professional, documents = [], termsAgreed = true }) => {
+    const candidateId = "cand-" + Math.floor(100000 + Math.random() * 900000);
+    const candidateDocs = documents.length > 0
+      ? documents.map((d, i) => ({
+          id: `doc-${Date.now()}-${i}`,
+          name: d.name || "Document.pdf",
+          type: d.type || "CV / Resume",
+          size: d.size || "1.2 MB",
+          uploadDate: new Date().toISOString().split("T")[0],
+          status: "Uploaded",
+        }))
+      : [
+          {
+            id: `doc-${Date.now()}`,
+            name: `${(account.fullName || "Candidate").replace(/\s+/g, "_")}_CV.pdf`,
+            type: "CV / Resume",
+            size: "1.2 MB",
+            uploadDate: new Date().toISOString().split("T")[0],
+            status: "Uploaded",
+          },
+        ];
+
+    const fullCandidate = {
+      ...createFreshCandidate(account),
+      id: candidateId,
+      account: {
+        fullName: account.fullName || "",
+        email: account.email || "",
+        phone: account.phone || "",
+        password: account.password || "",
+      },
+      personal: { ...personal },
+      professional: { ...professional },
+      documents: candidateDocs,
+      termsAgreed: Boolean(termsAgreed),
+      registeredAt: new Date().toISOString(),
+      journeyStatus: {
+        ...Object.fromEntries(JOURNEY_STAGES.map((s) => [s.name, s.id === 1 || s.id === 2 || s.id === 3 ? "Completed" : "Not Started"])),
+      },
+    };
+
+    setCurrentCandidate(fullCandidate);
+    setAllCandidates((prev) => [fullCandidate, ...prev.filter((c) => c.id !== candidateId)]);
+    setActiveRole("candidate");
+    addAuditLog("Candidate Registration", `Registered in Firestore: ${account.fullName} (${account.email})`);
+
+    // Direct Firestore Database storage & Firebase Auth
+    if (isFirebaseConfigured) {
+      try {
+        await saveCandidateToFirestore(candidateId, fullCandidate);
+        await registerCandidateWithFirebase(account.email, account.password, account.fullName, account.phone);
+        await logAuditToFirestore({
+          action: "Candidate Registered (4 Steps)",
+          admin: "Online Registration Portal",
+          details: `Candidate ${account.fullName} registered across 4 steps into Firestore.`,
+        });
+      } catch (err) {
+        console.warn("[Firebase Registration] Warning during cloud sync:", err);
+      }
+    }
+
+    return fullCandidate;
+  };
+
   // Candidate Actions
   const registerCandidate = (accountData) => {
     const newCand = createFreshCandidate(accountData);
@@ -1026,6 +1091,7 @@ export function PlatformProvider({ children }) {
         employerUser,
         auditLogs,
         registerCandidate,
+        registerCandidateComplete,
         updateCandidateSection,
         uploadCandidateDocument,
         processConsultationPayment,

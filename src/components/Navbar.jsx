@@ -33,6 +33,8 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const isAdmin = activeRole === "admin";
+
   const unread = currentCandidate?.notifications?.filter((n) => !n.read)?.length || 0;
 
   // Close mobile nav on route change
@@ -103,11 +105,34 @@ export default function Navbar() {
 
           {/* Header Right Actions */}
           <div className="header-actions">
-            {/* Desktop Auth Links */}
-            <Link to="/candidate/login" className="header-signin">Sign In</Link>
-            <Link to="/candidate/register" onClick={() => setActiveRole("candidate")} className="header-join">
-              Join Now
-            </Link>
+            {/* Desktop Auth Links — hidden for Admin */}
+            {!isAdmin && (
+              <>
+                <Link to="/candidate/login" className="header-signin">Sign In</Link>
+                <Link to="/candidate/register" onClick={() => setActiveRole("candidate")} className="header-join">
+                  Join Now
+                </Link>
+              </>
+            )}
+
+            {/* Admin Sign Out button */}
+            {isAdmin && (
+              <button
+                onClick={() => { setActiveRole("candidate"); navigate("/admin"); }}
+                style={{
+                  display: "inline-flex", alignItems: "center", gap: "0.4rem",
+                  background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.35)",
+                  color: "#fca5a5", borderRadius: "8px", padding: "0.35rem 0.875rem",
+                  fontSize: "0.8125rem", fontWeight: 700, cursor: "pointer", transition: "all 0.2s",
+                }}
+                onMouseEnter={e => { e.currentTarget.style.background = "rgba(239,68,68,0.22)"; }}
+                onMouseLeave={e => { e.currentTarget.style.background = "rgba(239,68,68,0.12)"; }}
+                title="Sign out of Admin CRM"
+              >
+                <Icon name="logOut" size={14} />
+                Sign Out
+              </button>
+            )}
 
             {/* Notification Bell */}
             <div style={{ position: "relative" }}>
@@ -186,25 +211,41 @@ export default function Navbar() {
             )}
           </form>
 
-          {/* Quick CTA Actions */}
-          <div className="mob-quick-actions">
-            <Link
-              to="/candidate/register"
-              className="mob-btn-primary"
-              onClick={() => { setActiveRole("candidate"); setMobileOpen(false); }}
-            >
-              <Icon name="userPlus" size={16} />
-              <span>Join / Register Now</span>
-            </Link>
-            <Link
-              to="/candidate/login"
-              className="mob-btn-secondary"
-              onClick={() => setMobileOpen(false)}
-            >
-              <Icon name="logIn" size={16} />
-              <span>Sign In</span>
-            </Link>
-          </div>
+          {/* Quick CTA Actions — hidden for Admin */}
+          {!isAdmin && (
+            <div className="mob-quick-actions">
+              <Link
+                to="/candidate/register"
+                className="mob-btn-primary"
+                onClick={() => { setActiveRole("candidate"); setMobileOpen(false); }}
+              >
+                <Icon name="userPlus" size={16} />
+                <span>Join / Register Now</span>
+              </Link>
+              <Link
+                to="/candidate/login"
+                className="mob-btn-secondary"
+                onClick={() => setMobileOpen(false)}
+              >
+                <Icon name="logIn" size={16} />
+                <span>Sign In</span>
+              </Link>
+            </div>
+          )}
+
+          {/* Admin Sign Out — shown only for Admin in mobile drawer */}
+          {isAdmin && (
+            <div className="mob-quick-actions">
+              <button
+                className="mob-btn-secondary"
+                style={{ width: "100%", background: "rgba(239,68,68,0.12)", borderColor: "rgba(239,68,68,0.35)", color: "#fca5a5" }}
+                onClick={() => { setActiveRole("candidate"); setMobileOpen(false); navigate("/admin"); }}
+              >
+                <Icon name="logOut" size={16} />
+                <span>Sign Out of Admin CRM</span>
+              </button>
+            </div>
+          )}
 
           {/* Navigation Links */}
           <div className="mob-menu-group">

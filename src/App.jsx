@@ -33,7 +33,8 @@ import EmployerLogin from "./pages/employer/Login";
 import EmployerDashboard from "./pages/employer/Dashboard";
 import EmployerPostVacancy from "./pages/employer/PostVacancy";
 
-// Admin CRM Portal Page
+// Admin CRM Portal Pages
+import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 
 function ScrollToTop() {
@@ -45,10 +46,14 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const location = useLocation();
+  const fullScreenRoutes = ["/admin", "/admin/login"];
+  const isFullScreen = fullScreenRoutes.includes(location.pathname);
+
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
       <ScrollToTop />
-      <Navbar />
+      {!isFullScreen && <Navbar />}
       <main style={{ flex: 1 }}>
         <Routes>
           {/* Public Corporate Pages */}
@@ -83,15 +88,16 @@ export default function App() {
           <Route path="/employer/post-vacancy" element={<EmployerPostVacancy />} />
 
           {/* Admin CRM Portal Routes */}
-          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin" element={<AdminLogin />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
 
           {/* 404 Fallback */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      <Footer />
-      <BottomLiveBar />
+      {!isFullScreen && <Footer />}
+      {!isFullScreen && <BottomLiveBar />}
     </div>
   );
 }

@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { usePlatform } from "../../context/PlatformContext";
 import { PROFESSIONAL_FIELDS, COUNTRIES } from "../../data";
 import { Icon } from "../../components/Icons";
+import { saveEmployerToFirestore } from "../../firebase/dbService";
+import { logAuditToFirestore } from "../../firebase/dbService";
 
 export default function EmployerRegister() {
   const { setActiveRole } = usePlatform();
@@ -22,14 +24,47 @@ export default function EmployerRegister() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setActiveRole("employer");
-    setSubmitted(true);
-    setTimeout(() => {
-      navigate("/employer/dashboard");
-    }, 1200);
+    setSubmitting(true);
+
+    try {
+      const employerId = "emp-" + Math.floor(100000 + Math.random() * 900000);
+
+      // Save employer data to Firestore 'employers' collection
+      await saveEmployerToFirestore(employerId, {
+        ...formData,
+        registeredAt: new Date().toISOString(),
+        role: "employer",
+        status: "Active",
+      });
+
+      // Log the registration audit
+      await logAuditToFirestore({
+        action: "Employer Registration",
+        admin: "Online Registration Portal",
+        details: `Employer ${formData.companyName} (${formData.email}) registered and stored in Firestore.`,
+      });
+
+      setActiveRole("employer");
+      setSubmitted(true);
+
+      setTimeout(() => {
+        navigate("/employer/dashboard");
+      }, 1200);
+    } catch (err) {
+      console.error("Employer registration error:", err);
+      // Still proceed to dashboard even if Firestore fails
+      setActiveRole("employer");
+      setSubmitted(true);
+      setTimeout(() => {
+        navigate("/employer/dashboard");
+      }, 1200);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (

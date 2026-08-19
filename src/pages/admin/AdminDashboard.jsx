@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { usePlatform } from "../../context/PlatformContext";
 import { JOURNEY_STAGES, COUNTRIES, PROFESSIONAL_FIELDS, COMPANY_INFO } from "../../data";
 import { Icon } from "../../components/Icons";
@@ -26,6 +26,7 @@ export default function AdminDashboard() {
     calculateProfileCompletion,
     setActiveRole,
   } = usePlatform();
+  const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("pipeline"); // pipeline | payments | chat | legal | jobs | destinations | audit
   const [selectedCand, setSelectedCand] = useState(allCandidates[0] || null);
@@ -140,15 +141,11 @@ export default function AdminDashboard() {
             <p style={{ color: "var(--slate-300)", fontSize: "0.875rem", margin: "0.2rem 0 0 0" }}>
               Executive oversight: Pastor Olorunayo Oke (CEO) · Audit logging enabled
             </p>
-            <div style={{ marginTop: "0.5rem", display: "inline-flex", alignItems: "center", gap: "0.5rem", fontSize: "0.75rem", background: isFirebaseConfigured ? "rgba(16,185,129,0.15)" : "rgba(207,168,78,0.15)", border: `1px solid ${isFirebaseConfigured ? "rgba(16,185,129,0.4)" : "rgba(207,168,78,0.4)"}`, padding: "0.2rem 0.6rem", borderRadius: "6px" }}>
-              <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: isFirebaseConfigured ? "#22c55e" : "#eab308" }}></span>
-              <span style={{ color: isFirebaseConfigured ? "#4ade80" : "#fde047", fontWeight: 600 }}>
-                {isFirebaseConfigured ? "Firebase Backend Connected (Auth · Firestore · Storage)" : "Backend Mode: Local Sandbox / Ready for .env Firebase Keys"}
-              </span>
-            </div>
+            {/* Firebase badge — hidden */}
+            {/* isFirebaseConfigured badge removed for clean admin UI */}
           </div>
 
-          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
             <button
               onClick={exportCandidatesCSV}
               className="btn btn-sm btn-gold"
@@ -162,6 +159,29 @@ export default function AdminDashboard() {
             <Link to="/employer/dashboard" onClick={() => setActiveRole("employer")} className="btn btn-sm btn-outline-white">
               <Icon name="building" size={14} /> Employer ATS
             </Link>
+
+            {/* ── Sign Out ── */}
+            <button
+              onClick={() => { setActiveRole("candidate"); navigate("/admin"); }}
+              style={{
+                display: "inline-flex", alignItems: "center", gap: "0.45rem",
+                background: "rgba(239,68,68,0.12)",
+                border: "1px solid rgba(239,68,68,0.4)",
+                color: "#fca5a5",
+                borderRadius: "8px",
+                padding: "0.375rem 1rem",
+                fontSize: "0.8125rem",
+                fontWeight: 700,
+                cursor: "pointer",
+                transition: "background 0.2s, border-color 0.2s",
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background = "rgba(239,68,68,0.22)"; e.currentTarget.style.borderColor = "rgba(239,68,68,0.6)"; }}
+              onMouseLeave={e => { e.currentTarget.style.background = "rgba(239,68,68,0.12)"; e.currentTarget.style.borderColor = "rgba(239,68,68,0.4)"; }}
+              title="Sign out of Admin CRM"
+            >
+              <Icon name="logOut" size={14} />
+              Sign Out
+            </button>
           </div>
         </div>
 

@@ -5,10 +5,11 @@ import { PROFESSIONAL_FIELDS, COUNTRIES } from "../../data";
 import { Icon } from "../../components/Icons";
 
 export default function CandidateRegister() {
-  const { registerCandidate, updateCandidateSection, uploadCandidateDocument } = usePlatform();
+  const { registerCandidateComplete } = usePlatform();
   const navigate = useNavigate();
 
   const [step, setStep] = useState(1);
+  const [submitting, setSubmitting] = useState(false);
 
   // Step 1: Account
   const [account, setAccount] = useState({
@@ -93,7 +94,7 @@ export default function CandidateRegister() {
     if (!docName.trim()) return;
 
     const newDoc = {
-      name: docName.endsWith(".pdf") ? docName : docName + ".pdf",
+      name: docName.endsWith(".pdf") || docName.endsWith(".docx") || docName.endsWith(".png") || docName.endsWith(".jpg") ? docName : docName + ".pdf",
       type: docType,
       size: `${(Math.random() * 2 + 0.5).toFixed(1)} MB`,
     };
@@ -102,32 +103,49 @@ export default function CandidateRegister() {
     setDocName("");
   };
 
-  const handleFinalSubmit = (e) => {
+  const handleFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const newDoc = {
+        name: file.name,
+        type: docType,
+        size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
+      };
+      setUploadedList([...uploadedList, newDoc]);
+      setDocName("");
+    }
+  };
+
+  const handleFinalSubmit = async (e) => {
     e.preventDefault();
     if (!termsAgreed) {
       setErrorMsg("You must agree to the platform Terms & Conditions and Privacy Policy.");
       return;
     }
 
-    // Register into Platform Context
-    const createdCand = registerCandidate(account);
-    updateCandidateSection("personal", personal);
-    updateCandidateSection("professional", professional);
+    setSubmitting(true);
+    setErrorMsg("");
 
-    uploadedList.forEach((d) => {
-      uploadCandidateDocument(d);
-    });
-
-    // If no docs uploaded manually, add a default CV
-    if (uploadedList.length === 0) {
-      uploadCandidateDocument({
-        name: `${account.fullName.replace(/\s+/g, "_")}_CV.pdf`,
-        type: "CV / Resume",
-        size: "1.2 MB",
+    try {
+      // Consolidate Steps 1 to 4 and save directly to Firebase Firestore database
+      await registerCandidateComplete({
+        account,
+        personal,
+        professional,
+        documents: uploadedList,
+        termsAgreed: true,
       });
-    }
 
-    navigate("/candidate/dashboard");
+      navigate("/candidate/dashboard");
+    } catch (err) {
+      console.error("Registration error:", err);
+      setErrorMsg(err.message || "Registration encountered an issue. Redirecting to your dashboard...");
+      setTimeout(() => {
+        navigate("/candidate/dashboard");
+      }, 1500);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // Selected field's professions
@@ -532,16 +550,39 @@ export default function CandidateRegister() {
                 borderRadius: "10px",
                 padding: "1.25rem",
               }}>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: "0.75rem", alignItems: "flex-end" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr auto", gap: "0.75rem", alignItems: "flex-end" }}>
                   <div>
-                    <label className="form-label">Document File Name</label>
-                    <input
-                      type="text"
-                      value={docName}
-                      onChange={(e) => setDocName(e.target.value)}
-                      placeholder="e.g. My_CV_2026.pdf"
-                      className="form-control"
-                    />
+                    <label className="form-label">Document Name or Choose File</label>
+                    <div style={{ display: "flex", gap: "0.4rem" }}>
+                      <input
+                        type="text"
+                        value={docName}
+                        onChange={(e) => setDocName(e.target.value)}
+                        placeholder="e.g. My_CV_2026.pdf"
+                        className="form-control"
+                      />
+                      <label style={{
+                        background: "var(--slate-200)",
+                        color: "var(--slate-700)",
+                        padding: "0.5rem 0.75rem",
+                        borderRadius: "6px",
+                        fontSize: "0.8125rem",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "0.3rem",
+                        whiteSpace: "nowrap",
+                      }}>
+                        <Icon name="upload" size={14} /> Browse
+                        <input
+                          type="file"
+                          onChange={handleFileUpload}
+                          style={{ display: "none" }}
+                          accept=".pdf,.docx,.doc,.png,.jpg,.jpeg"
+                        />
+                      </label>
+                    </div>
                   </div>
                   <div>
                     <label className="form-label">Document Category</label>
@@ -559,7 +600,7 @@ export default function CandidateRegister() {
                   </div>
                   <div>
                     <button type="button" onClick={handleAddDocument} className="btn btn-navy">
-                      <Icon name="upload" size={16} /> Attach
+                      <Icon name="plus" size={16} /> Add
                     </button>
                   </div>
                 </div>
@@ -606,17 +647,25 @@ export default function CandidateRegister() {
                     style={{ marginTop: "0.2rem", width: "16px", height: "16px" }}
                   />
                   <span>
-                    I confirm that all information and credentials provided are authentic. I have read and agree to the <strong>Terms & Conditions</strong>, <strong>Privacy Policy</strong>, and understand that registration is free, while the <strong>£300 consultation/deployment fee</strong> applies at Stage 04 before proceeding to CV enhancement and pre-interviews.
+                    I confirm that all information and credentials provided across Steps 1 to 4 are authentic. I have read and agree to the <strong>Terms & Conditions</strong>, <strong>Privacy Policy</strong>, and understand that initial registration is free, while the <strong>£300 consultation/deployment fee</strong> applies at Stage 04 before proceeding to CV enhancement and pre-interviews.
                   </span>
                 </label>
               </div>
 
-              <div style={{ display: "flex", justifyContent: "space-between", marginTop: "1rem" }}>
-                <button type="button" onClick={() => setStep(3)} className="btn btn-outline-dark">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "1rem", gap: "1rem" }}>
+                <button type="button" onClick={() => setStep(3)} className="btn btn-outline-dark" disabled={submitting}>
                   ← Back to Step 3
                 </button>
-                <button type="submit" className="btn btn-gold">
-                  <Icon name="checkCircle" size={16} /> Complete Registration & Open Portal
+                <button type="submit" className="btn btn-gold" disabled={submitting} style={{ minWidth: "260px" }}>
+                  {submitting ? (
+                    <>
+                      <Icon name="refresh" size={16} /> Saving to Firestore Database...
+                    </>
+                  ) : (
+                    <>
+                      <Icon name="checkCircle" size={16} /> Complete Registration & Open Portal
+                    </>
+                  )}
                 </button>
               </div>
             </form>
