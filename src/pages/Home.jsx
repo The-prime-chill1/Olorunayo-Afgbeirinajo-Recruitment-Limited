@@ -4,12 +4,12 @@ import { COMPANY_INFO, COUNTRIES, WHY_CHOOSE_US } from "../data";
 import { Icon } from "../components/Icons";
 import { usePlatform } from "../context/PlatformContext";
 
-// Generated high-resolution image assets matching reference UI/UX mockup
-import heroStudent from "C:/Users/Hp/.gemini/antigravity-ide/brain/bd50a6a4-b290-4e15-84d2-dc74b00a4ae2/hero_student_1786979190948.jpg";
-import teamCollaborate from "C:/Users/Hp/.gemini/antigravity-ide/brain/bd50a6a4-b290-4e15-84d2-dc74b00a4ae2/team_collaborate_1786979109306.jpg";
-import pathwayUiUx from "C:/Users/Hp/.gemini/antigravity-ide/brain/bd50a6a4-b290-4e15-84d2-dc74b00a4ae2/pathway_uiux_1786979355795.jpg";
-import pathwayReact from "C:/Users/Hp/.gemini/antigravity-ide/brain/bd50a6a4-b290-4e15-84d2-dc74b00a4ae2/pathway_react_1786979382447.jpg";
-import pathwayMarketing from "C:/Users/Hp/.gemini/antigravity-ide/brain/bd50a6a4-b290-4e15-84d2-dc74b00a4ae2/pathway_marketing_1786979417365.jpg";
+// High-resolution image assets for courses & hero visual
+const heroStudent = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80";
+const pathwayUiUx = "https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?auto=format&fit=crop&w=600&q=80";
+const pathwayReact = "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=600&q=80";
+const pathwayMarketing = "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80";
+
 
 export default function Home() {
   const { setActiveRole } = usePlatform();

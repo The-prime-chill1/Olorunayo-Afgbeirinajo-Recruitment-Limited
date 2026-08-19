@@ -2,7 +2,8 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { COMPANY_INFO } from "../data";
 import { Icon } from "./Icons";
-import heroBg from "C:/Users/Hp/.gemini/antigravity-ide/brain/bd50a6a4-b290-4e15-84d2-dc74b00a4ae2/hero_airport_bg_1786978692198.jpg";
+const heroBg = "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1600&q=80";
+
 
 /** Minimal top-level page hero used on interior pages */
 export default function PageHero({ eyebrow, title, description, children }) {
