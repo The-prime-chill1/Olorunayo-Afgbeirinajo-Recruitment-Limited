@@ -265,6 +265,34 @@ export function PlatformProvider({ children }) {
 
   const [firebaseUser, setFirebaseUser] = useState(null);
 
+  const [chatToast, setChatToast] = useState(null);
+  const seenMessageIdsRef = React.useRef(new Set());
+  const isFirstLoadRef = React.useRef(true);
+
+  const dismissChatToast = () => setChatToast(null);
+
+  // Synthesized Web Audio API notification chime (zero latency, zero network files)
+  const playChatChime = () => {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      const ctx = new AudioContextClass();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.35);
+    } catch (e) {
+      // Audio autoplay policy
+    }
+  };
+
   // Sync Firebase Auth & Firestore on mount if configured
   useEffect(() => {
     if (!isFirebaseConfigured) return;
@@ -291,6 +319,40 @@ export function PlatformProvider({ children }) {
     // Listen to Firestore Live Chat Messages in real-time
     const unsubscribeChats = subscribeToLiveChatMessages((incomingChats) => {
       if (incomingChats && incomingChats.length > 0) {
+        // Check for brand new incoming messages to trigger real-time toast and chime
+        let hasNewIncomingFromUser = false;
+        let latestUserMsg = null;
+
+        incomingChats.forEach((msg) => {
+          if (!seenMessageIdsRef.current.has(msg.id)) {
+            seenMessageIdsRef.current.add(msg.id);
+            if (!isFirstLoadRef.current && !msg.isAdmin) {
+              hasNewIncomingFromUser = true;
+              latestUserMsg = msg;
+            }
+          }
+        });
+
+        isFirstLoadRef.current = false;
+
+        if (hasNewIncomingFromUser && latestUserMsg) {
+          playChatChime();
+          setChatToast({
+            id: latestUserMsg.id,
+            candidateId: latestUserMsg.candidateId,
+            sender: latestUserMsg.sender || "Candidate / Online Visitor",
+            text: latestUserMsg.text,
+            time: latestUserMsg.time || "Just now",
+          });
+
+          // Flash document title
+          const originalTitle = document.title;
+          document.title = `(💬 New Chat) ${latestUserMsg.sender} - OARL`;
+          setTimeout(() => {
+            document.title = originalTitle;
+          }, 8000);
+        }
+
         // Group messages by candidateId
         const chatsByCandId = {};
         incomingChats.forEach((msg) => {
@@ -303,10 +365,14 @@ export function PlatformProvider({ children }) {
         setAllCandidates((prev) => {
           let updatedList = prev.map((c) => {
             if (chatsByCandId[c.id]) {
-              const hasNewer = JSON.stringify(c.messages) !== JSON.stringify(chatsByCandId[c.id]);
-              if (hasNewer) {
-                return { ...c, messages: chatsByCandId[c.id], unreadForAdmin: chatsByCandId[c.id].some(m => !m.isAdmin) };
-              }
+              const msgs = chatsByCandId[c.id];
+              const unread = msgs.some(m => !m.isAdmin && !m.isRead);
+              return {
+                ...c,
+                messages: msgs,
+                unreadForAdmin: unread,
+                unreadCount: msgs.filter(m => !m.isAdmin && !m.isRead).length,
+              };
             }
             return c;
           });
@@ -315,15 +381,17 @@ export function PlatformProvider({ children }) {
           Object.keys(chatsByCandId).forEach((cid) => {
             const exists = updatedList.some((c) => c.id === cid);
             if (!exists) {
-              const firstMsg = chatsByCandId[cid][0];
+              const msgs = chatsByCandId[cid];
+              const firstMsg = msgs[0];
               const visitorCand = {
                 ...createFreshCandidate({
                   fullName: firstMsg?.sender || "Online Live Visitor",
                   email: firstMsg?.senderEmail || "visitor@live.chat",
                 }),
                 id: cid,
-                messages: chatsByCandId[cid],
-                unreadForAdmin: true,
+                messages: msgs,
+                unreadForAdmin: msgs.some(m => !m.isAdmin && !m.isRead),
+                unreadCount: msgs.filter(m => !m.isAdmin && !m.isRead).length,
               };
               updatedList = [visitorCand, ...updatedList];
             }
@@ -841,6 +909,73 @@ export function PlatformProvider({ children }) {
       if (candToSave) {
         saveCandidateToFirestore(targetId, candToSave);
       }
+    }
+  };
+
+  const markChatAsRead = (candidateId) => {
+    if (!candidateId) return;
+    let candToSave = null;
+
+    setAllCandidates((prev) =>
+      prev.map((c) => {
+        if (c.id === candidateId) {
+          const updatedMsgs = (c.messages || []).map((m) =>
+            !m.isAdmin ? { ...m, isRead: true } : m
+          );
+          const updated = {
+            ...c,
+            messages: updatedMsgs,
+            unreadForAdmin: false,
+            unreadCount: 0,
+          };
+          candToSave = updated;
+          return updated;
+        }
+        return c;
+      })
+    );
+
+    setCurrentCandidate((curr) => {
+      if (curr?.id === candidateId) {
+        const updatedMsgs = (curr.messages || []).map((m) =>
+          !m.isAdmin ? { ...m, isRead: true } : m
+        );
+        return {
+          ...curr,
+          messages: updatedMsgs,
+          unreadForAdmin: false,
+          unreadCount: 0,
+        };
+      }
+      return curr;
+    });
+
+    if (isFirebaseConfigured && candToSave) {
+      saveCandidateToFirestore(candidateId, candToSave);
+    }
+  };
+
+  const markChatAsUnread = (candidateId) => {
+    if (!candidateId) return;
+    let candToSave = null;
+
+    setAllCandidates((prev) =>
+      prev.map((c) => {
+        if (c.id === candidateId) {
+          const updated = {
+            ...c,
+            unreadForAdmin: true,
+            unreadCount: Math.max(c.unreadCount || 1, 1),
+          };
+          candToSave = updated;
+          return updated;
+        }
+        return c;
+      })
+    );
+
+    if (isFirebaseConfigured && candToSave) {
+      saveCandidateToFirestore(candidateId, candToSave);
     }
   };
 
