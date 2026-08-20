@@ -290,6 +290,70 @@ export async function saveEmployerToFirestore(employerId, employerData) {
 }
 
 /**
+ * Save Live Chat Message to Firestore collection 'live_chats'
+ */
+export async function saveLiveChatMessageToFirestore(msgData) {
+  if (!isFirebaseConfigured || !msgData) return false;
+  try {
+    const msgId = msgData.id || "msg-" + Date.now();
+    const url = `${FIRESTORE_BASE}/live_chats/${msgId}?key=${firebaseConfig.apiKey}`;
+    const payload = {
+      fields: toFirestoreFields({
+        ...msgData,
+        id: msgId,
+        timestamp: msgData.timestamp || new Date().toISOString(),
+      }),
+    };
+    const response = await fetch(url, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const postUrl = `${FIRESTORE_BASE}/live_chats?documentId=${msgId}&key=${firebaseConfig.apiKey}`;
+      await fetch(postUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    }
+    return true;
+  } catch (error) {
+    console.error("[Firestore REST] Error saving live chat message:", error);
+    return false;
+  }
+}
+
+/**
+ * Real-time / Polling listener for Live Chat Messages
+ */
+export function subscribeToLiveChatMessages(onUpdate) {
+  if (!isFirebaseConfigured) return () => {};
+
+  const fetchChats = async () => {
+    try {
+      const url = `${FIRESTORE_BASE}/live_chats?key=${firebaseConfig.apiKey}`;
+      const response = await fetch(url);
+      if (!response.ok) return;
+      const data = await response.json();
+      if (data.documents && data.documents.length > 0) {
+        const parsed = data.documents.map(fromFirestoreDocument).filter(Boolean);
+        // Sort chronologically
+        parsed.sort((a, b) => new Date(a.timestamp || 0) - new Date(b.timestamp || 0));
+        onUpdate(parsed);
+      }
+    } catch (e) {
+      console.warn("[Firestore REST] Polling live chats:", e.message);
+    }
+  };
+
+  fetchChats();
+  const interval = setInterval(fetchChats, 4000); // 4-second fast polling for responsive live chat
+  return () => clearInterval(interval);
+}
+
+/**
  * Real-time / Polling listener for Jobs
  */
 export function subscribeToJobs(onUpdate) {

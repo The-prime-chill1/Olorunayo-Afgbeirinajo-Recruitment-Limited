@@ -1,14 +1,21 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { usePlatform } from "../context/PlatformContext";
 import { Icon } from "./Icons";
 
 export default function ChatDrawer({ isOpen, onClose }) {
   const { currentCandidate, sendCandidateMessage } = usePlatform();
   const [inputText, setInputText] = useState("");
-
-  if (!isOpen) return null;
+  const messagesEndRef = useRef(null);
 
   const messages = currentCandidate?.messages || [];
+
+  useEffect(() => {
+    if (isOpen) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages, isOpen]);
+
+  if (!isOpen) return null;
 
   const handleSend = (e) => {
     e.preventDefault();
@@ -171,6 +178,7 @@ export default function ChatDrawer({ isOpen, onClose }) {
             </span>
           </div>
         ))}
+        <div ref={messagesEndRef} />
       </div>
 
       {/* Input Form */}

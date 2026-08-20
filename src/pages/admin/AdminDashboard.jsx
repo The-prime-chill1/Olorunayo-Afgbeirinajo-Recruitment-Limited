@@ -85,6 +85,7 @@ export default function AdminDashboard() {
   const totalRevenueGBP = totalPaidCandidates * 300;
   const totalOffersExtended = allCandidates.filter((c) => c.jobOffer).length;
   const totalDeployed = allCandidates.filter((c) => c.deployment).length;
+  const totalUnreadChats = allCandidates.filter((c) => c.unreadForAdmin || (c.messages && c.messages.some(m => !m.isAdmin && !m.readByAdmin))).length;
 
   const exportCandidatesCSV = () => {
     const headers = ["Candidate ID", "Full Name", "Email", "Phone", "Discipline", "Target Countries", "Payment Status", "Payment Ref", "Current Stage", "Profile %"];
@@ -258,7 +259,7 @@ export default function AdminDashboard() {
           {[
             { key: "pipeline", label: "Candidate 12-Stage Pipeline", icon: "users" },
             { key: "payments", label: "£300 Payments Ledger", icon: "creditCard" },
-            { key: "chat", label: "Live Support Desk", icon: "messageSquare" },
+            { key: "chat", label: "Live Support Desk", icon: "messageSquare", badge: totalUnreadChats },
             { key: "legal", label: "Emergency Legal Desk", icon: "scale" },
             { key: "jobs", label: "Job Board Manager", icon: "briefcase" },
             { key: "destinations", label: "Destinations & Fields", icon: "globe" },
@@ -283,6 +284,19 @@ export default function AdminDashboard() {
               }}
             >
               <Icon name={tab.icon} size={15} /> {tab.label}
+              {Boolean(tab.badge && tab.badge > 0) && (
+                <span style={{
+                  background: "#ef4444",
+                  color: "#ffffff",
+                  fontSize: "0.6875rem",
+                  fontWeight: 800,
+                  padding: "0.15rem 0.5rem",
+                  borderRadius: "9999px",
+                  marginLeft: "0.2rem",
+                }}>
+                  {tab.badge}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -646,8 +660,6 @@ export default function AdminDashboard() {
             TAB: LIVE SUPPORT DESK (REAL-TIME CANDIDATE CHAT CONSOLE)
             ========================================================================= */}
         {activeTab === "chat" && (() => {
-          const currentChatCand = allCandidates.find((c) => c.id === chatCandidateId) || allCandidates[0];
-          const candMessages = currentChatCand?.messages || [];
           const filteredChatList = allCandidates.filter((c) => {
             const name = c.account?.fullName?.toLowerCase() || "";
             const id = c.id?.toLowerCase() || "";
@@ -655,6 +667,16 @@ export default function AdminDashboard() {
             const q = chatSearch.toLowerCase();
             return name.includes(q) || id.includes(q) || field.includes(q);
           });
+
+          // Sort conversations with newest messages at the top
+          const sortedChatList = [...filteredChatList].sort((a, b) => {
+            const aLast = a.messages && a.messages.length > 0 ? new Date(a.messages[a.messages.length - 1].timestamp || 0) : new Date(0);
+            const bLast = b.messages && b.messages.length > 0 ? new Date(b.messages[b.messages.length - 1].timestamp || 0) : new Date(0);
+            return bLast - aLast;
+          });
+
+          const currentChatCand = allCandidates.find((c) => c.id === chatCandidateId) || sortedChatList[0] || allCandidates[0];
+          const candMessages = currentChatCand?.messages || [];
 
           const handleSendAdminMessage = (e) => {
             if (e) e.preventDefault();
@@ -693,7 +715,7 @@ export default function AdminDashboard() {
                       Candidate Chats
                     </h3>
                     <span className="badge badge-emerald" style={{ fontSize: "0.7rem" }}>
-                      {allCandidates.length} Candidates
+                      {allCandidates.length} Active
                     </span>
                   </div>
                   <input
@@ -708,7 +730,7 @@ export default function AdminDashboard() {
 
                 {/* Candidate List */}
                 <div style={{ flex: 1, overflowY: "auto", padding: "0.5rem" }}>
-                  {filteredChatList.map((cand) => {
+                  {sortedChatList.map((cand) => {
                     const isSelected = cand.id === currentChatCand?.id;
                     const isPaid = cand.payment?.status === "Successful" || cand.journeyStatus?.["£300 Consultation Payment"] === "Completed";
                     const lastMsg = cand.messages && cand.messages.length > 0 ? cand.messages[cand.messages.length - 1] : null;

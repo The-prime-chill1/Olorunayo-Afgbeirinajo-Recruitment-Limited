@@ -2,7 +2,14 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { JOURNEY_STAGES, SAMPLE_JOBS, DEMO_PRESETS, COMPANY_INFO, COUNTRIES, PROFESSIONAL_FIELDS } from "../data";
 import { isFirebaseConfigured, auth } from "../firebase/config";
 import { registerCandidateWithFirebase, loginWithFirebase, logoutFromFirebase, subscribeToAuthState } from "../firebase/authService";
-import { saveCandidateToFirestore, logAuditToFirestore, subscribeToAllCandidates, subscribeToAuditLogs } from "../firebase/dbService";
+import {
+  saveCandidateToFirestore,
+  logAuditToFirestore,
+  subscribeToAllCandidates,
+  subscribeToAuditLogs,
+  saveLiveChatMessageToFirestore,
+  subscribeToLiveChatMessages,
+} from "../firebase/dbService";
 import { uploadReceiptToStorage, uploadDocumentToStorage } from "../firebase/storageService";
 
 const PlatformContext = createContext(null);
@@ -281,10 +288,68 @@ export function PlatformProvider({ children }) {
       }
     });
 
+    // Listen to Firestore Live Chat Messages in real-time
+    const unsubscribeChats = subscribeToLiveChatMessages((incomingChats) => {
+      if (incomingChats && incomingChats.length > 0) {
+        // Group messages by candidateId
+        const chatsByCandId = {};
+        incomingChats.forEach((msg) => {
+          const cid = msg.candidateId || "guest-visitor";
+          if (!chatsByCandId[cid]) chatsByCandId[cid] = [];
+          chatsByCandId[cid].push(msg);
+        });
+
+        // Update allCandidates with latest chats
+        setAllCandidates((prev) => {
+          let updatedList = prev.map((c) => {
+            if (chatsByCandId[c.id]) {
+              const hasNewer = JSON.stringify(c.messages) !== JSON.stringify(chatsByCandId[c.id]);
+              if (hasNewer) {
+                return { ...c, messages: chatsByCandId[c.id], unreadForAdmin: chatsByCandId[c.id].some(m => !m.isAdmin) };
+              }
+            }
+            return c;
+          });
+
+          // If there are guest/online visitor chats not in allCandidates, add a visitor thread
+          Object.keys(chatsByCandId).forEach((cid) => {
+            const exists = updatedList.some((c) => c.id === cid);
+            if (!exists) {
+              const firstMsg = chatsByCandId[cid][0];
+              const visitorCand = {
+                ...createFreshCandidate({
+                  fullName: firstMsg?.sender || "Online Live Visitor",
+                  email: firstMsg?.senderEmail || "visitor@live.chat",
+                }),
+                id: cid,
+                messages: chatsByCandId[cid],
+                unreadForAdmin: true,
+              };
+              updatedList = [visitorCand, ...updatedList];
+            }
+          });
+
+          return updatedList;
+        });
+
+        // Also sync currentCandidate if active
+        setCurrentCandidate((curr) => {
+          if (curr && chatsByCandId[curr.id]) {
+            return {
+              ...curr,
+              messages: chatsByCandId[curr.id],
+            };
+          }
+          return curr;
+        });
+      }
+    });
+
     return () => {
       if (unsubscribeAuth) unsubscribeAuth();
       if (unsubscribeCandidates) unsubscribeCandidates();
       if (unsubscribeAudit) unsubscribeAudit();
+      if (unsubscribeChats) unsubscribeChats();
     };
   }, []);
 
@@ -662,33 +727,61 @@ export function PlatformProvider({ children }) {
 
   const sendCandidateMessage = (text, customSender = null) => {
     if (!text.trim()) return;
-    const senderName = customSender || currentCandidate?.account?.fullName || "Candidate";
+    const candId = currentCandidate?.id || "guest-" + Date.now();
+    const senderName = customSender || currentCandidate?.account?.fullName || "Candidate / Online Visitor";
+    const senderEmail = currentCandidate?.account?.email || "visitor@live.chat";
     const msg = {
       id: "msg-" + Date.now(),
+      candidateId: candId,
       sender: senderName,
+      senderEmail: senderEmail,
       text,
       time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      timestamp: new Date().toISOString(),
       isSelf: true,
       isAdmin: false,
     };
 
+    let candToSave = null;
+
     setCurrentCandidate((prev) => {
       const updated = {
-        ...prev,
-        messages: [...(prev.messages || []), msg],
+        ...(prev || createFreshCandidate({ fullName: senderName, email: senderEmail })),
+        id: candId,
+        messages: [...((prev && prev.messages) || []), msg],
       };
+      candToSave = updated;
       return updated;
     });
 
-    setAllCandidates((prev) =>
-      prev.map((c) =>
-        c.id === currentCandidate?.id
-          ? { ...c, messages: [...(c.messages || []), msg], unreadForAdmin: true }
-          : c
-      )
-    );
+    setAllCandidates((prev) => {
+      const exists = prev.some((c) => c.id === candId);
+      if (exists) {
+        return prev.map((c) =>
+          c.id === candId
+            ? { ...c, messages: [...(c.messages || []), msg], unreadForAdmin: true }
+            : c
+        );
+      } else {
+        const fresh = {
+          ...createFreshCandidate({ fullName: senderName, email: senderEmail }),
+          id: candId,
+          messages: [msg],
+          unreadForAdmin: true,
+        };
+        return [fresh, ...prev];
+      }
+    });
 
     addAuditLog("Live Chat Message", `Candidate ${senderName} sent live chat inquiry: "${text.slice(0, 50)}..."`);
+
+    // Persist to Firestore immediately
+    if (isFirebaseConfigured) {
+      saveLiveChatMessageToFirestore(msg);
+      if (candToSave) {
+        saveCandidateToFirestore(candId, candToSave);
+      }
+    }
   };
 
   const sendAdminReply = (candidateId, text, adminName = "Pastor Olorunayo Oke (CEO / Admin)") => {
@@ -696,33 +789,42 @@ export function PlatformProvider({ children }) {
     const targetId = candidateId || currentCandidate?.id;
     const msg = {
       id: "msg-" + Date.now(),
+      candidateId: targetId,
       sender: adminName,
       text,
       time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      timestamp: new Date().toISOString(),
       isSelf: false,
       isAdmin: true,
     };
 
+    let candToSave = null;
+
     setCurrentCandidate((prev) => {
-      if (prev.id === targetId || !candidateId) {
-        return {
+      if (prev?.id === targetId || !candidateId) {
+        const updated = {
           ...prev,
-          messages: [...(prev.messages || []), msg],
+          messages: [...(prev?.messages || []), msg],
         };
+        candToSave = updated;
+        return updated;
       }
       return prev;
     });
 
     setAllCandidates((prev) =>
-      prev.map((c) =>
-        c.id === targetId
-          ? {
-              ...c,
-              messages: [...(c.messages || []), msg],
-              unreadForAdmin: false,
-            }
-          : c
-      )
+      prev.map((c) => {
+        if (c.id === targetId) {
+          const updated = {
+            ...c,
+            messages: [...(c.messages || []), msg],
+            unreadForAdmin: false,
+          };
+          candToSave = updated;
+          return updated;
+        }
+        return c;
+      })
     );
 
     addNotification({
@@ -732,6 +834,14 @@ export function PlatformProvider({ children }) {
     });
 
     addAuditLog("Admin Live Chat Reply", `Admin replied to candidate ${targetId}: "${text.slice(0, 50)}..."`);
+
+    // Persist to Firestore immediately
+    if (isFirebaseConfigured && targetId) {
+      saveLiveChatMessageToFirestore(msg);
+      if (candToSave) {
+        saveCandidateToFirestore(targetId, candToSave);
+      }
+    }
   };
 
   // Employer Actions
