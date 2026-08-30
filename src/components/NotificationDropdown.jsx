@@ -3,11 +3,19 @@ import { usePlatform } from "../context/PlatformContext";
 import { Icon } from "./Icons";
 
 export default function NotificationDropdown({ isOpen, onClose }) {
-  const { currentCandidate } = usePlatform();
+  const { currentCandidate, deleteNotification, clearAllNotifications } = usePlatform();
 
   if (!isOpen) return null;
 
   const notifications = currentCandidate?.notifications || [];
+
+  const handleClearAll = () => {
+    clearAllNotifications();
+  };
+
+  const handleDelete = (id) => {
+    deleteNotification(id);
+  };
 
   return (
     <div style={{
@@ -56,20 +64,38 @@ export default function NotificationDropdown({ isOpen, onClose }) {
             </span>
           )}
         </div>
-        <button
-          onClick={onClose}
-          style={{
-            background: "rgba(255,255,255,0.08)",
-            border: "1px solid rgba(255,255,255,0.12)",
-            borderRadius: "6px",
-            color: "#94a3b8",
-            cursor: "pointer",
-            padding: "0.2rem",
-            display: "flex",
-          }}
-        >
-          <Icon name="x" size={16} />
-        </button>
+        <div style={{ display: "flex", gap: "0.5rem" }}>
+          {notifications.length > 0 && (
+            <button
+              onClick={handleClearAll}
+              style={{
+                background: "rgba(255,255,255,0.08)",
+                border: "1px solid rgba(255,255,255,0.12)",
+                borderRadius: "6px",
+                color: "#94a3b8",
+                cursor: "pointer",
+                padding: "0.2rem 0.5rem",
+                fontSize: "0.75rem",
+              }}
+            >
+              Clear All
+            </button>
+          )}
+          <button
+            onClick={onClose}
+            style={{
+              background: "rgba(255,255,255,0.08)",
+              border: "1px solid rgba(255,255,255,0.12)",
+              borderRadius: "6px",
+              color: "#94a3b8",
+              cursor: "pointer",
+              padding: "0.2rem",
+              display: "flex",
+            }}
+          >
+            <Icon name="x" size={16} />
+          </button>
+        </div>
       </div>
 
       {/* Notification List */}
@@ -90,45 +116,64 @@ export default function NotificationDropdown({ isOpen, onClose }) {
                 gap: "0.875rem",
                 background: !n.read ? "rgba(207, 168, 78, 0.05)" : "transparent",
                 transition: "background 0.15s ease",
+                alignItems: "center",
+                justifyContent: "space-between",
               }}
             >
-              <div style={{
-                marginTop: "0.15rem",
-                width: "32px",
-                height: "32px",
-                borderRadius: "10px",
-                background: n.type === "success"
-                  ? "rgba(16, 185, 129, 0.18)"
-                  : n.type === "warning"
-                  ? "rgba(207, 168, 78, 0.18)"
-                  : "rgba(255, 255, 255, 0.08)",
-                border: "1px solid " + (n.type === "success"
-                  ? "rgba(16, 185, 129, 0.4)"
-                  : n.type === "warning"
-                  ? "rgba(207, 168, 78, 0.4)"
-                  : "rgba(255, 255, 255, 0.12)"),
-                color: n.type === "success" ? "#34d399" : n.type === "warning" ? "var(--gold-400)" : "var(--slate-300)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}>
-                <Icon
-                  name={n.type === "success" ? "checkCircle" : n.type === "warning" ? "alertTriangle" : "fileText"}
-                  size={16}
-                />
+              <div style={{ display: "flex", gap: "0.875rem" }}>
+                <div
+                  style={{
+                    marginTop: "0.15rem",
+                    width: "32px",
+                    height: "32px",
+                    borderRadius: "10px",
+                    background: n.type === "success"
+                      ? "rgba(16, 185, 129, 0.18)"
+                      : n.type === "warning"
+                      ? "rgba(207, 168, 78, 0.18)"
+                      : "rgba(255, 255, 255, 0.08)",
+                    border: "1px solid " + (n.type === "success"
+                      ? "rgba(16, 185, 129, 0.4)"
+                      : n.type === "warning"
+                      ? "rgba(207, 168, 78, 0.4)"
+                      : "rgba(255, 255, 255, 0.12)"),
+                    color: n.type === "success" ? "#34d399" : n.type === "warning" ? "var(--gold-400)" : "var(--slate-300)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <Icon
+                    name={n.type === "success" ? "checkCircle" : n.type === "warning" ? "alertTriangle" : "fileText"}
+                    size={16}
+                  />
+                </div>
+                <div>
+                  <h5 style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#ffffff", marginBottom: "0.2rem" }}>
+                    {n.title}
+                  </h5>
+                  <p style={{ fontSize: "0.78125rem", color: "var(--slate-300)", lineHeight: 1.45, margin: 0 }}>
+                    {n.message}
+                  </p>
+                  <span style={{ fontSize: "0.6875rem", color: "var(--slate-500)", display: "block", marginTop: "0.35rem" }}>
+                    {n.time}
+                  </span>
+                </div>
               </div>
-              <div>
-                <h5 style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#ffffff", marginBottom: "0.2rem" }}>
-                  {n.title}
-                </h5>
-                <p style={{ fontSize: "0.78125rem", color: "var(--slate-300)", lineHeight: 1.45, margin: 0 }}>
-                  {n.message}
-                </p>
-                <span style={{ fontSize: "0.6875rem", color: "var(--slate-500)", display: "block", marginTop: "0.35rem" }}>
-                  {n.time}
-                </span>
-              </div>
+              <button
+                onClick={() => handleDelete(n.id)}
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  color: "var(--slate-400)",
+                  cursor: "pointer",
+                  padding: "0.2rem",
+                }}
+                title="Delete notification"
+              >
+                <Icon name="x" size={14} />
+              </button>
             </div>
           ))
         )}
@@ -136,3 +181,5 @@ export default function NotificationDropdown({ isOpen, onClose }) {
     </div>
   );
 }
+
+// Duplicate NotificationDropdown component removed
