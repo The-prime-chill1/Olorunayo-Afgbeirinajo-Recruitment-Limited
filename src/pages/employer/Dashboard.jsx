@@ -2,9 +2,9 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { usePlatform } from "../../context/PlatformContext";
 import { Icon } from "../../components/Icons";
-import { COMPANY_INFO } from "../../data";
+import { COMPANY_INFO, EMPLOYER_FEE_SCHEDULE, EMPLOYER_REQUIREMENTS } from "../../data";
 
-const STAFFING_FEE = 500;
+const STAFFING_FEE = 3500;
 
 export default function EmployerDashboard() {
   const {
@@ -21,12 +21,16 @@ export default function EmployerDashboard() {
   const [interviewModalCand, setInterviewModalCand] = useState(null);
   const [offerModalCand, setOfferModalCand] = useState(null);
 
+  // Fee schedule filter inside dashboard
+  const [dashFeeFilter, setDashFeeFilter] = useState("All");
+  const [dashFeeSearch, setDashFeeSearch] = useState("");
+
   // Payment tab state
   const [selectedForHire, setSelectedForHire] = useState([]); // array of candidate IDs
   const [paymentStage, setPaymentStage] = useState("select"); // select | review | submit | confirmed
   const [paymentMethod, setPaymentMethod] = useState("bank");
   const [paymentForm, setPaymentForm] = useState({
-    senderName: employerUser.companyName || "",
+    senderName: employerUser?.companyName || "",
     senderBank: "",
     reference: "",
     date: new Date().toISOString().split("T")[0],
@@ -46,25 +50,40 @@ export default function EmployerDashboard() {
     benefits: "Certificate of Sponsorship (CoS) + Relocation Allowance + 2 Months Free Housing",
   });
 
+  // Calculate fee per candidate based on role
+  const getCandidateFee = (cand) => {
+    const role = cand?.experience?.role || cand?.profile?.role || cand?.role || "";
+    const match = EMPLOYER_FEE_SCHEDULE.find((f) =>
+      f.position.toLowerCase().includes(role.toLowerCase()) ||
+      role.toLowerCase().includes(f.position.toLowerCase())
+    );
+    if (!match) return 3000;
+    const num = parseInt(match.fee.replace(/[^0-9]/g, ""), 10);
+    return isNaN(num) ? 3500 : num;
+  };
+
   // Employer's vacancies
   const myJobs = jobs.filter(
-    (j) => employerUser.postedJobs?.includes(j.id) || j.employer?.includes(employerUser.companyName?.split(" ")[0])
+    (j) => employerUser?.postedJobs?.includes(j.id) || (employerUser?.companyName && j.employer?.includes(employerUser.companyName.split(" ")[0]))
   );
 
   const hiredCandidates = allCandidates.filter((c) => c.jobOffer?.status === "Accepted");
-  const totalSpent = hiredCandidates.length * STAFFING_FEE;
-  const totalOwed = selectedForHire.length * STAFFING_FEE;
+  const totalSpent = hiredCandidates.reduce((sum, c) => sum + getCandidateFee(c), 0);
+  const totalOwed = selectedForHire.reduce((sum, id) => {
+    const cand = allCandidates.find((c) => c.id === id);
+    return sum + (cand ? getCandidateFee(cand) : 3000);
+  }, 0);
 
   const handleScheduleInterview = (e) => {
     e.preventDefault();
-    alert(`Interview scheduled for ${interviewModalCand.account?.fullName} on ${interviewForm.date} at ${interviewForm.time}.`);
+    alert(`Interview scheduled for ${interviewModalCand?.account?.fullName} on ${interviewForm.date} at ${interviewForm.time}.`);
     setInterviewModalCand(null);
   };
 
   const handleSendOffer = (e) => {
     e.preventDefault();
     dispatchJobOffer({
-      employer: employerUser.companyName,
+      employer: employerUser?.companyName || "Employer",
       position: offerForm.position,
       salary: offerForm.salary,
     }, offerModalCand?.id);
@@ -86,9 +105,38 @@ export default function EmployerDashboard() {
   const TABS = [
     { key: "applicants", label: "Candidate Pool", icon: "users", count: allCandidates.length },
     { key: "vacancies", label: "My Vacancies", icon: "briefcase", count: myJobs.length },
-    { key: "payment", label: "Staffing Payment (£500/hire)", icon: "creditCard", count: selectedForHire.length || null },
+    { key: "payment", label: "Staffing Payment", icon: "creditCard", count: selectedForHire.length || null },
     { key: "placed", label: "Placed Staff", icon: "award", count: hiredCandidates.length },
+    { key: "requirements", label: "Employer Requirements & Fees", icon: "shieldCheck" },
   ];
+
+  if (!employerUser) {
+    return (
+      <div style={{ backgroundColor: "var(--slate-100)", minHeight: "calc(100vh - 120px)", padding: "5rem 0" }}>
+        <div className="container" style={{ maxWidth: "600px", textAlign: "center" }}>
+          <div className="card" style={{ padding: "3rem" }}>
+            <div style={{ width: "64px", height: "64px", borderRadius: "50%", background: "rgba(10, 22, 40, 0.08)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1.5rem auto" }}>
+              <Icon name="briefcase" size={32} color="var(--navy-900)" />
+            </div>
+            <h2 style={{ fontSize: "1.75rem", fontWeight: 800, color: "var(--navy-950)", marginBottom: "0.75rem" }}>
+              Employer Portal Access
+            </h2>
+            <p style={{ color: "var(--slate-600)", fontSize: "0.9375rem", lineHeight: 1.6, marginBottom: "2rem" }}>
+              Please sign in with your corporate credentials or register your organization to access international candidate pools, post vacancies, and review sponsorships.
+            </p>
+            <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
+              <Link to="/employer/login" className="btn btn-gold">
+                Employer Sign In
+              </Link>
+              <Link to="/employer/register" className="btn btn-navy">
+                Register Organization
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ backgroundColor: "var(--slate-100)", minHeight: "calc(100vh - 120px)", padding: "3rem 0" }}>
@@ -472,7 +520,7 @@ export default function EmployerDashboard() {
                   <button onClick={() => { setPaymentStage("select"); setSelectedForHire([]); setPaymentConfirmed(false); }} className="btn btn-navy">
                     Select More Candidates
                   </button>
-                  <a href={`https://wa.me/2349132168169`} target="_blank" rel="noopener noreferrer" className="btn btn-emerald">
+                  <a href={COMPANY_INFO.whatsappLink || `https://wa.me/${COMPANY_INFO.whatsapp.replace(/[^0-9]/g, "")}`} target="_blank" rel="noopener noreferrer" className="btn btn-emerald">
                     <Icon name="messageSquare" size={15} /> Confirm via WhatsApp
                   </a>
                 </div>
@@ -565,7 +613,7 @@ export default function EmployerDashboard() {
                     <div style={{ background: "rgba(255,255,255,0.06)", borderRadius: "8px", padding: "1rem", fontSize: "0.8125rem" }}>
                       <div style={{ color: "var(--gold-400)", fontWeight: 700, marginBottom: "0.5rem" }}>Pay by Bank Transfer to:</div>
                       <div style={{ color: "#e2e8f0", lineHeight: 1.7 }}>
-                        <div><strong>Account Name:</strong> Olorunayo Afgbeirinajo Recruitment Ltd</div>
+                        <div><strong>Account Name:</strong> Olorunayo Afigbeirinajo Recruitment Ltd</div>
                         <div><strong>Bank:</strong> Barclays Bank UK</div>
                         <div><strong>Sort Code:</strong> 20-00-00</div>
                         <div><strong>Account Number:</strong> 73924801</div>
@@ -658,7 +706,7 @@ export default function EmployerDashboard() {
                         </button>
 
                         <p style={{ fontSize: "0.78125rem", color: "var(--slate-500)", textAlign: "center", margin: 0 }}>
-                          Questions? WhatsApp: <a href="https://wa.me/2349132168169" target="_blank" rel="noopener noreferrer" style={{ color: "var(--emerald-700)", fontWeight: 600 }}>{COMPANY_INFO.whatsapp}</a>
+                          Questions? WhatsApp: <a href={COMPANY_INFO.whatsappLink || `https://wa.me/${COMPANY_INFO.whatsapp.replace(/[^0-9]/g, "")}`} target="_blank" rel="noopener noreferrer" style={{ color: "var(--emerald-700)", fontWeight: 600 }}>{COMPANY_INFO.whatsapp}</a>
                         </p>
                       </form>
                     )}
@@ -710,6 +758,215 @@ export default function EmployerDashboard() {
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {/* =========================================================================
+            TAB 5: EMPLOYER REQUIREMENTS & OFFICIAL FEE SCHEDULE
+            ========================================================================= */}
+        {activeTab === "requirements" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
+            
+            {/* Header Banner */}
+            <div className="card" style={{
+              background: "linear-gradient(135deg, #071322 0%, #0c1e36 100%)",
+              color: "#ffffff",
+              padding: "2.5rem",
+              borderRadius: "16px",
+              border: "1px solid rgba(207, 168, 78, 0.35)",
+            }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.5rem" }}>
+                <span className="badge badge-gold">Official Governance & Rate Card</span>
+                <span style={{ fontSize: "0.8125rem", color: "var(--slate-300)" }}>Olorunayo Afigbeirinajo Recruitment Limited</span>
+              </div>
+              <h2 style={{ fontSize: "1.85rem", fontWeight: 800, color: "#ffffff", margin: "0.25rem 0 0.75rem 0" }}>
+                Sponsoring Employer Requirements &amp; Professional Fee Schedule
+              </h2>
+              <p style={{ color: "var(--slate-300)", fontSize: "0.9375rem", lineHeight: 1.6, maxWidth: "760px", margin: 0 }}>
+                Review mandatory international sponsorship compliance standards and our transparent recruitment fee schedule per successful candidate across 30 specialist disciplines.
+              </p>
+            </div>
+
+            {/* Sponsoring Employer Requirements */}
+            <div className="card" style={{ padding: "2rem" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.5rem", flexWrap: "wrap", gap: "1rem" }}>
+                <div>
+                  <h3 style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--navy-950)", margin: "0 0 0.25rem 0" }}>
+                    Sponsoring Employer Compliance Standards
+                  </h3>
+                  <p style={{ color: "var(--slate-500)", fontSize: "0.875rem", margin: 0 }}>
+                    Mandatory operational, legal, and pastoral requirements for international talent deployment.
+                  </p>
+                </div>
+                <span className="badge badge-emerald">6 Active Standards</span>
+              </div>
+
+              <div style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+                gap: "1.25rem",
+              }}>
+                {EMPLOYER_REQUIREMENTS.map((req) => (
+                  <div
+                    key={req.code}
+                    style={{
+                      background: "var(--slate-50)",
+                      border: "1px solid var(--slate-200)",
+                      borderRadius: "12px",
+                      padding: "1.25rem",
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.75rem" }}>
+                        <span style={{
+                          fontFamily: "var(--font-mono, monospace)",
+                          fontSize: "0.7rem",
+                          fontWeight: 800,
+                          color: "var(--navy-800)",
+                          background: "var(--navy-100)",
+                          padding: "0.2rem 0.5rem",
+                          borderRadius: "4px",
+                        }}>
+                          {req.code}
+                        </span>
+                        <Icon name={req.icon} size={18} color="var(--navy-700)" />
+                      </div>
+                      <h4 style={{ fontSize: "0.95rem", fontWeight: 800, color: "var(--navy-950)", marginBottom: "0.4rem" }}>
+                        {req.title}
+                      </h4>
+                      <p style={{ color: "var(--slate-600)", fontSize: "0.8125rem", lineHeight: 1.5, margin: "0 0 0.75rem 0" }}>
+                        {req.summary}
+                      </p>
+                    </div>
+                    <div style={{
+                      fontSize: "0.75rem",
+                      color: "var(--slate-500)",
+                      background: "#ffffff",
+                      padding: "0.6rem 0.8rem",
+                      borderRadius: "6px",
+                      border: "1px solid var(--slate-200)",
+                      lineHeight: 1.45,
+                    }}>
+                      {req.details}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Professional Recruitment Fee Schedule */}
+            <div className="card" style={{ padding: "2rem" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.5rem", flexWrap: "wrap", gap: "1rem" }}>
+                <div>
+                  <h3 style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--navy-950)", margin: "0 0 0.25rem 0" }}>
+                    Recruitment Fee Schedule per Successful Candidate
+                  </h3>
+                  <p style={{ color: "var(--slate-500)", fontSize: "0.875rem", margin: 0 }}>
+                    Fixed placement tariff for 30 positions. Due only upon confirmed hire and visa processing readiness.
+                  </p>
+                </div>
+
+                {/* Search */}
+                <div style={{ minWidth: "260px" }}>
+                  <input
+                    type="text"
+                    placeholder="Filter position or fee..."
+                    value={dashFeeSearch}
+                    onChange={(e) => setDashFeeSearch(e.target.value)}
+                    className="form-control"
+                    style={{ fontSize: "0.8125rem", padding: "0.5rem 0.85rem" }}
+                  />
+                </div>
+              </div>
+
+              {/* Category Filter Buttons */}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", marginBottom: "1.5rem" }}>
+                {["All", ...new Set(EMPLOYER_FEE_SCHEDULE.map((s) => s.category))].map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setDashFeeFilter(cat)}
+                    style={{
+                      padding: "0.35rem 0.75rem",
+                      borderRadius: "20px",
+                      fontSize: "0.75rem",
+                      fontWeight: 700,
+                      border: dashFeeFilter === cat ? "1px solid var(--navy-950)" : "1px solid var(--slate-300)",
+                      background: dashFeeFilter === cat ? "var(--navy-950)" : "transparent",
+                      color: dashFeeFilter === cat ? "#ffffff" : "var(--slate-700)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              {/* Fee Schedule Table */}
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
+                  <thead>
+                    <tr style={{ background: "var(--slate-100)", borderBottom: "2px solid var(--slate-200)", textAlign: "left" }}>
+                      <th style={{ padding: "0.85rem 1rem", color: "var(--navy-950)", fontWeight: 800 }}>Professional / Position</th>
+                      <th style={{ padding: "0.85rem 1rem", color: "var(--navy-950)", fontWeight: 800 }}>Sector Discipline</th>
+                      <th style={{ padding: "0.85rem 1rem", color: "var(--navy-950)", fontWeight: 800 }}>Recruitment Fee per Person</th>
+                      <th style={{ padding: "0.85rem 1rem", color: "var(--navy-950)", fontWeight: 800 }}>Pre-Screening Standard</th>
+                      <th style={{ padding: "0.85rem 1rem", textAlign: "right" }}>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {EMPLOYER_FEE_SCHEDULE
+                      .filter((s) => {
+                        const matchesCat = dashFeeFilter === "All" || s.category === dashFeeFilter;
+                        const matchesQ = s.position.toLowerCase().includes(dashFeeSearch.toLowerCase()) ||
+                          s.description.toLowerCase().includes(dashFeeSearch.toLowerCase()) ||
+                          s.fee.toLowerCase().includes(dashFeeSearch.toLowerCase());
+                        return matchesCat && matchesQ;
+                      })
+                      .map((s, idx) => (
+                        <tr
+                          key={s.position}
+                          style={{
+                            borderBottom: "1px solid var(--slate-200)",
+                            background: idx % 2 === 0 ? "#ffffff" : "var(--slate-50)",
+                          }}
+                        >
+                          <td style={{ padding: "0.85rem 1rem", fontWeight: 700, color: "var(--navy-950)" }}>
+                            {s.position}
+                          </td>
+                          <td style={{ padding: "0.85rem 1rem", color: "var(--slate-600)" }}>
+                            <span className="badge badge-navy" style={{ fontSize: "0.6875rem" }}>
+                              {s.category}
+                            </span>
+                          </td>
+                          <td style={{ padding: "0.85rem 1rem" }}>
+                            <strong style={{ color: "#b45309", fontSize: "0.95rem" }}>
+                              {s.fee}
+                            </strong>
+                          </td>
+                          <td style={{ padding: "0.85rem 1rem", color: "var(--slate-600)", fontSize: "0.8125rem" }}>
+                            {s.description}
+                          </td>
+                          <td style={{ padding: "0.85rem 1rem", textAlign: "right" }}>
+                            <button
+                              onClick={() => {
+                                setActiveTab("applicants");
+                              }}
+                              className="btn btn-gold btn-sm"
+                              style={{ padding: "0.35rem 0.75rem", fontSize: "0.75rem" }}
+                            >
+                              Browse Talent
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
           </div>
         )}
 

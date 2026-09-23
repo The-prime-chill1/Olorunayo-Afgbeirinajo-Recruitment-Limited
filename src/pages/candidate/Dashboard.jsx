@@ -304,24 +304,22 @@ export default function Dashboard() {
           <div className="card" style={{ padding: "1.5rem", borderLeft: `4px solid ${isPaid ? "var(--emerald-600)" : "var(--gold-500)"}` }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.5rem" }}>
               <span style={{ fontSize: "0.875rem", fontWeight: 700, color: "var(--navy-950)" }}>
-                £300 Consultation & Deployment Fee
+                Advisory &amp; Payment Desk
               </span>
-              <span className={isPaid ? "badge badge-emerald" : "badge badge-gold"}>
-                {isPaid ? "Paid & Verified" : "Action Required"}
+              <span className={isPaid ? "badge badge-emerald" : "badge badge-blue"}>
+                {isPaid ? "Verified & Active" : "Free Placement"}
               </span>
             </div>
 
             <p style={{ fontSize: "0.8125rem", color: "var(--slate-600)", margin: "0 0 0.75rem 0", lineHeight: 1.4 }}>
               {isPaid
-                ? `Ref: ${currentCandidate.payment?.reference || "Verified"} · Advanced to CV Enhancement.`
-                : "Required before proceeding to CV enhancement, pre-interviews, and employer matching."}
+                ? `Ref: ${currentCandidate.payment?.reference || "Verified"} · Stage 05 unlocked.`
+                : "Candidate placement is 100% free. Contact our admissions desk directly for specialized services."}
             </p>
 
-            {!isPaid && (
-              <Link to="/candidate/payment" className="btn btn-sm btn-gold" style={{ fontSize: "0.75rem", padding: "0.35rem 0.75rem" }}>
-                Complete £300 Fee →
-              </Link>
-            )}
+            <Link to="/candidate/payment" className="btn btn-sm btn-outline-navy" style={{ fontSize: "0.75rem", padding: "0.35rem 0.75rem" }}>
+              Contact Company / View Desk →
+            </Link>
           </div>
 
           {/* Job Offer Banner if Active */}
@@ -611,10 +609,10 @@ export default function Dashboard() {
                       : "Bank Transfer Required"}
                   </span>
                   <h3 style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--navy-950)", marginBottom: "0.5rem" }}>
-                    £300 Consultation / Deployment Fee
+                    Advisory, Consultation &amp; Payment Desk
                   </h3>
                   <p style={{ fontSize: "0.9rem", color: "var(--slate-600)", marginBottom: "1.5rem" }}>
-                    The mandatory consultation fee covers dedicated international CV enhancement, 1-on-1 pre-interviews, technical competency evaluations, and priority matching with verified sponsoring employers.
+                    Candidate job matching and placement is <strong>100% free of charge</strong> in compliance with international labor laws. For optional bespoke services (such as UK NHS-standard CV restructuring, test preparation, or personalized career counseling), payment instructions are provided directly by contacting our admissions office.
                   </p>
 
                   {isPaid ? (
@@ -637,9 +635,19 @@ export default function Dashboard() {
                       </p>
                     </div>
                   ) : (
-                    <Link to="/candidate/payment" className="btn btn-gold">
-                      Transfer £300 & Upload Receipt →
-                    </Link>
+                    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+                      <Link to="/candidate/payment" className="btn btn-gold">
+                        Contact Company / View Payment Desk →
+                      </Link>
+                      <a
+                        href={COMPANY_INFO.whatsappDirect || "https://wa.me/447472196526"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-emerald"
+                      >
+                        <Icon name="messageSquare" size={16} /> Chat on WhatsApp
+                      </a>
+                    </div>
                   )}
                 </div>
               )}

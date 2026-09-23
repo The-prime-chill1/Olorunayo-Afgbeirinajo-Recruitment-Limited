@@ -50,32 +50,40 @@ export default function Footer() {
               <Link to="/" className="footer-brand-logo">
                 <img
                   src={logoImg}
-                  alt="Olorunayo Afgbeirinajo Recruitment Limited"
+                  alt="Olorunayo Afigbeirinajo Recruitment Limited"
                   className="footer-logo-img"
                 />
                 <div className="footer-brand-text">
-                  <span className="footer-brand-name">OLORUNAYO AFGBEIRINAJO</span>
+                  <span className="footer-brand-name">OLORUNAYO AFIGBEIRINAJO</span>
                   <span className="footer-brand-tagline">Recruitment Limited</span>
                 </div>
               </Link>
 
               <p className="footer-company-mission">
-                Connecting qualified African and global professionals with verified international employers through ethical standards, structured screening, and deployment excellence.
+                <strong>Connecting Talent with Global Opportunities.</strong> PEOPLE | OPPORTUNITIES | GLOBAL IMPACT. Delivering reliable, ethical and people-centred international recruitment solutions.
               </p>
 
               {/* Fast Direct Contacts */}
               <div className="footer-contact-block">
-                <a href={`tel:${COMPANY_INFO.phone.replace(/\s+/g, '')}`} className="footer-contact-link">
-                  <span className="footer-icon-circle"><Icon name="phone" size={14} /></span>
-                  <span>{COMPANY_INFO.phone}</span>
-                </a>
-                <a href={`https://wa.me/${COMPANY_INFO.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="footer-contact-link">
+                <a href={COMPANY_INFO.whatsappLink || `https://wa.me/${COMPANY_INFO.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="footer-contact-link">
                   <span className="footer-icon-circle"><Icon name="messageSquare" size={14} /></span>
-                  <span>{COMPANY_INFO.whatsapp} (WhatsApp)</span>
+                  <span>{COMPANY_INFO.whatsapp} (London UK WhatsApp)</span>
+                </a>
+                <a href={`tel:${COMPANY_INFO.phone.replace(/[^0-9+]/g, '')}`} className="footer-contact-link">
+                  <span className="footer-icon-circle"><Icon name="phone" size={14} /></span>
+                  <span>{COMPANY_INFO.phone} (UK Helpline)</span>
+                </a>
+                <a href={`tel:${(COMPANY_INFO.nigeriaPhone || "+2349132168169").replace(/[^0-9+]/g, '')}`} className="footer-contact-link">
+                  <span className="footer-icon-circle"><Icon name="phoneCall" size={14} /></span>
+                  <span>+234 913 216 8169 | +234 803 270 4759 (Nigeria)</span>
                 </a>
                 <a href={`mailto:${COMPANY_INFO.supportEmail}`} className="footer-contact-link">
                   <span className="footer-icon-circle"><Icon name="mail" size={14} /></span>
                   <span>{COMPANY_INFO.supportEmail}</span>
+                </a>
+                <a href={COMPANY_INFO.websiteUrl || "https://www.olorunayorecruitment.org"} target="_blank" rel="noopener noreferrer" className="footer-contact-link">
+                  <span className="footer-icon-circle"><Icon name="globe" size={14} /></span>
+                  <span>{COMPANY_INFO.website || "www.olorunayorecruitment.org"}</span>
                 </a>
                 <div className="footer-contact-link">
                   <span className="footer-icon-circle"><Icon name="mapPin" size={14} /></span>

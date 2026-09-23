@@ -1,13 +1,12 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { usePlatform } from "../../context/PlatformContext";
-import { DEMO_PRESETS } from "../../data";
 import { Icon } from "../../components/Icons";
 import { resetPasswordWithFirebase, loginWithFirebase } from "../../firebase/authService";
 import logoImg from "../../assets/logo.jpeg";
 
 export default function CandidateLogin() {
-  const { setActiveRole, setCurrentCandidate, allCandidates, loadDemoPreset } = usePlatform();
+  const { setActiveRole, setCurrentCandidate, allCandidates, createFreshCandidate } = usePlatform();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -57,14 +56,17 @@ export default function CandidateLogin() {
         setCurrentCandidate(matchedCandidate);
       } else {
         // Authenticated but no local profile found — create a minimal session
-        setCurrentCandidate((prev) => ({
-          ...prev,
+        const fresh = createFreshCandidate ? createFreshCandidate({
+          email: result.user.email,
+          fullName: result.user.displayName || result.user.email?.split("@")[0] || "Candidate",
+        }) : {
+          id: "cand-" + Date.now(),
           account: {
-            ...prev.account,
             email: result.user.email,
-            fullName: result.user.displayName || prev.account?.fullName || "",
+            fullName: result.user.displayName || result.user.email?.split("@")[0] || "Candidate",
           },
-        }));
+        };
+        setCurrentCandidate(fresh);
       }
 
       setActiveRole("candidate");
@@ -73,11 +75,6 @@ export default function CandidateLogin() {
       setLoginError("An unexpected error occurred. Please try again.");
       setIsLoggingIn(false);
     }
-  };
-
-  const handleQuickPreset = (presetId) => {
-    loadDemoPreset(presetId);
-    navigate("/candidate/dashboard");
   };
 
   const handleForgotPassword = async (e) => {
@@ -219,43 +216,6 @@ export default function CandidateLogin() {
             <Link to="/candidate/register" style={{ color: "var(--gold-700)", fontWeight: 700 }}>
               Register Profile for Free
             </Link>
-          </div>
-        </div>
-
-        {/* 1-Click Candidate Pipeline Simulator */}
-        <div style={{
-          background: "#ffffff",
-          border: "1px solid var(--slate-200)",
-          borderRadius: "12px",
-          padding: "1.25rem",
-        }}>
-          <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--navy-950)", textTransform: "uppercase", display: "block", marginBottom: "0.75rem" }}>
-            Demo Profile Launcher:
-          </span>
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-            {DEMO_PRESETS.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => handleQuickPreset(p.id)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: "0.5rem 0.75rem",
-                  background: "var(--slate-50)",
-                  border: "1px solid var(--slate-200)",
-                  borderRadius: "6px",
-                  fontSize: "0.8125rem",
-                  cursor: "pointer",
-                  color: "var(--navy-950)",
-                  fontWeight: 600,
-                  transition: "background 0.15s",
-                }}
-              >
-                <span>{p.label}</span>
-                <Icon name="arrowRight" size={14} color="var(--gold-600)" />
-              </button>
-            ))}
           </div>
         </div>
 

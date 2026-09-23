@@ -5,9 +5,11 @@ import { JOURNEY_STAGES, COUNTRIES, PROFESSIONAL_FIELDS, COMPANY_INFO } from "..
 import { Icon } from "../../components/Icons";
 import ReceiptViewerModal from "../../components/ReceiptViewerModal";
 import { isFirebaseConfigured } from "../../firebase/config";
+import { clearAdminSession } from "../../components/ProtectedRoute";
 
 export default function AdminDashboard() {
   const {
+    currentCandidate,
     allCandidates,
     jobs,
     auditLogs,
@@ -23,6 +25,7 @@ export default function AdminDashboard() {
     setDeploymentReady,
     setCurrentCandidate,
     sendAdminReply,
+    clearAllChats,
     calculateProfileCompletion,
     setActiveRole,
   } = usePlatform();
@@ -36,6 +39,19 @@ export default function AdminDashboard() {
   const [adminReplyText, setAdminReplyText] = useState("");
   const [adminSenderName, setAdminSenderName] = useState("Pastor Olorunayo Oke (CEO / Admin)");
   const [chatSearch, setChatSearch] = useState("");
+
+  // Auto-bind first candidate once registered
+  React.useEffect(() => {
+    if (!selectedCand && allCandidates.length > 0) {
+      setSelectedCand(allCandidates[0]);
+    }
+  }, [allCandidates, selectedCand]);
+
+  React.useEffect(() => {
+    if (!chatCandidateId && allCandidates.length > 0) {
+      setChatCandidateId(allCandidates[0].id);
+    }
+  }, [allCandidates, chatCandidateId]);
 
   // Filters for pipeline
   const [stageFilter, setStageFilter] = useState("All");
@@ -163,7 +179,11 @@ export default function AdminDashboard() {
 
             {/* ── Sign Out ── */}
             <button
-              onClick={() => { setActiveRole("candidate"); navigate("/admin"); }}
+              onClick={() => {
+                clearAdminSession();
+                setActiveRole("candidate");
+                navigate("/admin/login");
+              }}
               style={{
                 display: "inline-flex", alignItems: "center", gap: "0.45rem",
                 background: "rgba(239,68,68,0.12)",
@@ -350,41 +370,51 @@ export default function AdminDashboard() {
 
               {/* Candidates Table List */}
               <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", maxHeight: "560px", overflowY: "auto" }}>
-                {filteredCandidates.map((cand) => (
-                  <div
-                    key={cand.id || cand.account?.fullName}
-                    onClick={() => { setSelectedCand(cand); setCurrentCandidate(cand); }}
-                    style={{
-                      padding: "0.875rem",
-                      borderRadius: "8px",
-                      background: selectedCand?.account?.fullName === cand.account?.fullName ? "rgba(207, 168, 78, 0.15)" : "rgba(255, 255, 255, 0.04)",
-                      border: "1px solid " + (selectedCand?.account?.fullName === cand.account?.fullName ? "var(--gold-500)" : "rgba(255, 255, 255, 0.08)"),
-                      cursor: "pointer",
-                    }}
-                  >
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.25rem" }}>
-                      <strong style={{ color: "#ffffff", fontSize: "0.9375rem" }}>
-                        {cand.account?.fullName}
-                      </strong>
-                      <span className="badge badge-gold" style={{ fontSize: "0.6875rem" }}>
-                        {cand.payment?.status === "Successful" ? "£300 Paid" : "Unpaid"}
+                {filteredCandidates.length === 0 ? (
+                  <div style={{ textAlign: "center", padding: "3rem 1rem", color: "var(--slate-400)" }}>
+                    <Icon name="users" size={32} color="var(--slate-500)" style={{ margin: "0 auto 0.75rem", display: "block" }} />
+                    <strong style={{ display: "block", color: "#ffffff", marginBottom: "0.35rem", fontSize: "0.95rem" }}>No Candidates in Pipeline</strong>
+                    <p style={{ fontSize: "0.8rem", margin: 0, color: "var(--slate-400)", lineHeight: 1.5 }}>
+                      Mock candidate accounts have been cleared. New applicants will appear here immediately upon registration.
+                    </p>
+                  </div>
+                ) : (
+                  filteredCandidates.map((cand) => (
+                    <div
+                      key={cand.id || cand.account?.fullName}
+                      onClick={() => { setSelectedCand(cand); setCurrentCandidate(cand); }}
+                      style={{
+                        padding: "0.875rem",
+                        borderRadius: "8px",
+                        background: selectedCand?.account?.fullName === cand.account?.fullName ? "rgba(207, 168, 78, 0.15)" : "rgba(255, 255, 255, 0.04)",
+                        border: "1px solid " + (selectedCand?.account?.fullName === cand.account?.fullName ? "var(--gold-500)" : "rgba(255, 255, 255, 0.08)"),
+                        cursor: "pointer",
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.25rem" }}>
+                        <strong style={{ color: "#ffffff", fontSize: "0.9375rem" }}>
+                          {cand.account?.fullName}
+                        </strong>
+                        <span className="badge badge-gold" style={{ fontSize: "0.6875rem" }}>
+                          {cand.payment?.status === "Successful" ? "£300 Paid" : "Unpaid"}
+                        </span>
+                      </div>
+
+                      <span style={{ fontSize: "0.8125rem", color: "var(--slate-300)", display: "block" }}>
+                        {cand.professional?.profession} · {cand.personal?.nationality}
+                      </span>
+
+                      <span style={{ fontSize: "0.75rem", color: "var(--gold-400)", display: "block", marginTop: "0.25rem" }}>
+                        Stage: {Object.entries(cand.journeyStatus || {}).find(([_, v]) => v === "Action Required" || v === "In Review" || v === "Scheduled")?.[0] || "Registration"}
                       </span>
                     </div>
-
-                    <span style={{ fontSize: "0.8125rem", color: "var(--slate-300)", display: "block" }}>
-                      {cand.professional?.profession} · {cand.personal?.nationality}
-                    </span>
-
-                    <span style={{ fontSize: "0.75rem", color: "var(--gold-400)", display: "block", marginTop: "0.25rem" }}>
-                      Stage: {Object.entries(cand.journeyStatus || {}).find(([_, v]) => v === "Action Required" || v === "In Review" || v === "Scheduled")?.[0] || "Registration"}
-                    </span>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
 
             {/* Right Candidate Deep Management Workspace */}
-            {selectedCand && (
+            {selectedCand ? (
               <div className="card card-dark" style={{ padding: "2rem" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.5rem" }}>
                   <div>
@@ -455,11 +485,26 @@ export default function AdminDashboard() {
                     <Icon name="award" size={14} /> Dispatch Job Offer
                   </button>
 
-                  <button onClick={() => setDeploymentReady({ destination: "United Kingdom", employer: "St. Jude Healthcare Trust" })} className="btn btn-sm btn-outline-white">
+                  <button onClick={() => setDeploymentReady({ destination: "United Kingdom", employer: selectedCand?.matchedJob?.employer || selectedCand?.employerInterview?.employer || "Sponsoring Employer" })} className="btn btn-sm btn-outline-white">
                     <Icon name="plane" size={14} /> Mark Deployment Ready
                   </button>
                 </div>
 
+              </div>
+            ) : (
+              <div className="card card-dark" style={{ padding: "3.5rem 2rem", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ width: "64px", height: "64px", borderRadius: "50%", background: "rgba(207, 168, 78, 0.12)", border: "1px solid rgba(207, 168, 78, 0.3)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.25rem" }}>
+                  <Icon name="users" size={32} color="var(--gold-400)" />
+                </div>
+                <h3 style={{ fontSize: "1.35rem", fontWeight: 800, color: "#ffffff", marginBottom: "0.5rem" }}>
+                  Candidate Management Desk Ready
+                </h3>
+                <p style={{ color: "var(--slate-400)", maxWidth: "440px", fontSize: "0.875rem", lineHeight: 1.6, margin: "0 auto 1.5rem auto" }}>
+                  All mock and demo candidate profiles have been swept for platform launch. When real applicants register on the portal, select them from the pipeline to manage their 12-stage journey, schedule interviews, and issue offers.
+                </p>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.5rem 1rem", borderRadius: "20px", background: "rgba(16, 185, 129, 0.1)", border: "1px solid rgba(16, 185, 129, 0.3)", color: "var(--emerald-400)", fontSize: "0.8rem", fontWeight: 600 }}>
+                  <Icon name="checkCircle" size={14} /> Production Mode Active · Live Firestore Syncing
+                </div>
               </div>
             )}
 
@@ -714,9 +759,11 @@ export default function AdminDashboard() {
                     <h3 style={{ fontSize: "1.05rem", fontWeight: 800, color: "#ffffff", margin: 0 }}>
                       Candidate Chats
                     </h3>
-                    <span className="badge badge-emerald" style={{ fontSize: "0.7rem" }}>
-                      {allCandidates.length} Active
-                    </span>
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                      <span className="badge badge-emerald" style={{ fontSize: "0.7rem" }}>
+                        {allCandidates.length} Active
+                      </span>
+                    </div>
                   </div>
                   <input
                     type="text"
@@ -730,70 +777,82 @@ export default function AdminDashboard() {
 
                 {/* Candidate List */}
                 <div style={{ flex: 1, overflowY: "auto", padding: "0.5rem" }}>
-                  {sortedChatList.map((cand) => {
-                    const isSelected = cand.id === currentChatCand?.id;
-                    const isPaid = cand.payment?.status === "Successful" || cand.journeyStatus?.["£300 Consultation Payment"] === "Completed";
-                    const lastMsg = cand.messages && cand.messages.length > 0 ? cand.messages[cand.messages.length - 1] : null;
+                  {sortedChatList.length === 0 ? (
+                    <div style={{ textAlign: "center", padding: "3rem 1rem", color: "var(--slate-400)" }}>
+                      <Icon name="messageSquare" size={28} color="var(--slate-500)" style={{ margin: "0 auto 0.5rem", display: "block" }} />
+                      <strong style={{ display: "block", color: "#ffffff", fontSize: "0.875rem", marginBottom: "0.25rem" }}>No Active Chat Threads</strong>
+                      <span style={{ fontSize: "0.75rem", color: "var(--slate-400)", lineHeight: 1.4, display: "block" }}>
+                        Inquiries sent by candidates or online visitors will appear here instantly.
+                      </span>
+                    </div>
+                  ) : (
+                    sortedChatList.map((cand) => {
+                      const isSelected = cand.id === currentChatCand?.id;
+                      const isPaid = cand.payment?.status === "Successful" || cand.journeyStatus?.["£300 Consultation Payment"] === "Completed";
+                      const lastMsg = cand.messages && cand.messages.length > 0 ? cand.messages[cand.messages.length - 1] : null;
 
-                    return (
-                      <div
-                        key={cand.id}
-                        onClick={() => setChatCandidateId(cand.id)}
-                        style={{
-                          padding: "0.85rem 1rem",
-                          borderRadius: "10px",
-                          marginBottom: "0.4rem",
-                          cursor: "pointer",
-                          background: isSelected ? "rgba(34, 197, 94, 0.15)" : "rgba(255, 255, 255, 0.02)",
-                          border: isSelected ? "1px solid rgba(34, 197, 94, 0.4)" : "1px solid transparent",
-                          transition: "all 0.15s ease",
-                        }}
-                      >
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.25rem" }}>
-                          <strong style={{ color: isSelected ? "#4ade80" : "#ffffff", fontSize: "0.875rem" }}>
-                            {cand.account?.fullName || "Candidate"}
-                          </strong>
-                          <span style={{ fontSize: "0.6875rem", color: "#64748b" }}>
-                            {cand.id}
-                          </span>
-                        </div>
-
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", marginBottom: "0.35rem" }}>
-                          <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
-                            {cand.professional?.field || "General"}
-                          </span>
-                          <span className={isPaid ? "badge badge-emerald" : "badge badge-gold"} style={{ fontSize: "0.625rem", padding: "0.15rem 0.4rem" }}>
-                            {isPaid ? "£300 Verified" : "Unpaid"}
-                          </span>
-                        </div>
-
-                        {lastMsg ? (
-                          <div style={{
-                            fontSize: "0.75rem",
-                            color: "#cbd5e1",
-                            whiteSpace: "nowrap",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                          }}>
-                            <span style={{ color: lastMsg.isAdmin ? "#38bdf8" : "#22c55e", fontWeight: 600 }}>
-                              {lastMsg.isAdmin ? "Admin: " : "Candidate: "}
+                      return (
+                        <div
+                          key={cand.id}
+                          onClick={() => setChatCandidateId(cand.id)}
+                          style={{
+                            padding: "0.85rem 1rem",
+                            borderRadius: "10px",
+                            marginBottom: "0.4rem",
+                            cursor: "pointer",
+                            background: isSelected ? "rgba(34, 197, 94, 0.15)" : "rgba(255, 255, 255, 0.02)",
+                            border: isSelected ? "1px solid rgba(34, 197, 94, 0.4)" : "1px solid transparent",
+                            transition: "all 0.15s ease",
+                          }}
+                        >
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.25rem" }}>
+                            <strong style={{ color: isSelected ? "#4ade80" : "#ffffff", fontSize: "0.875rem" }}>
+                              {cand.account?.fullName || "Candidate"}
+                            </strong>
+                            <span style={{ fontSize: "0.6875rem", color: "#64748b" }}>
+                              {cand.id}
                             </span>
-                            {lastMsg.text}
                           </div>
-                        ) : (
-                          <div style={{ fontSize: "0.72rem", color: "#64748b", fontStyle: "italic" }}>
-                            No messages yet. Click to initiate reply.
+
+                          <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", marginBottom: "0.35rem" }}>
+                            <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
+                              {cand.professional?.field || "General"}
+                            </span>
+                            <span className={isPaid ? "badge badge-emerald" : "badge badge-gold"} style={{ fontSize: "0.625rem", padding: "0.15rem 0.4rem" }}>
+                              {isPaid ? "£300 Verified" : "Unpaid"}
+                            </span>
                           </div>
-                        )}
-                      </div>
-                    );
-                  })}
+
+                          {lastMsg ? (
+                            <div style={{
+                              fontSize: "0.75rem",
+                              color: "#cbd5e1",
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}>
+                              <span style={{ color: lastMsg.isAdmin ? "#38bdf8" : "#22c55e", fontWeight: 600 }}>
+                                {lastMsg.isAdmin ? "Admin: " : "Candidate: "}
+                              </span>
+                              {lastMsg.text}
+                            </div>
+                          ) : (
+                            <div style={{ fontSize: "0.72rem", color: "#64748b", fontStyle: "italic" }}>
+                              No messages yet. Click to initiate reply.
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
                 </div>
               </div>
 
               {/* Right Column: Live Conversation & Admin Reply Stream */}
               <div style={{ display: "flex", flexDirection: "column", background: "#060d19" }}>
-                {/* Active Candidate Header */}
+                {currentChatCand ? (
+                  <>
+                    {/* Active Candidate Header */}
                 <div style={{
                   padding: "1.25rem 1.5rem",
                   background: "linear-gradient(135deg, #0a1628 0%, #162c4d 100%)",
@@ -995,8 +1054,20 @@ export default function AdminDashboard() {
                     </button>
                   </div>
                 </form>
+              </>
+            ) : (
+              <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "4rem 2rem", color: "var(--slate-400)" }}>
+                <div style={{ width: "64px", height: "64px", borderRadius: "50%", background: "rgba(34, 197, 94, 0.1)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1rem" }}>
+                  <Icon name="messageSquare" size={32} color="#4ade80" />
+                </div>
+                <h3 style={{ color: "#ffffff", fontSize: "1.25rem", fontWeight: 700, marginBottom: "0.5rem" }}>Live Support Desk Connected</h3>
+                <p style={{ maxWidth: "420px", textAlign: "center", fontSize: "0.875rem", lineHeight: 1.6, margin: 0 }}>
+                  Real-time support channel is live and monitoring. Inquiries from candidates and visitors across the portal will be routed directly to this console.
+                </p>
               </div>
-            </div>
+            )}
+          </div>
+        </div>
           );
         })()}
 
@@ -1015,103 +1086,91 @@ export default function AdminDashboard() {
                 </p>
               </div>
               <span className="badge badge-ruby" style={{ fontSize: "0.8rem", padding: "0.45rem 0.85rem" }}>
-                {allCandidates.filter(c => c.legalEscalation).length} Active Cases
+                {allCandidates.reduce((acc, c) => acc + (c.legalCases?.length || 0), 0)} Active Cases
               </span>
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-              {/* Seed Legal Tickets from candidates with legal escalations */}
-              {[
-                {
-                  id: "LEG-90214",
-                  urgency: "Urgent",
-                  title: "Degree Verification Certificate Discrepancy",
-                  candidate: "Amina Adeyemi",
-                  detail: "Nursing Council statement of results does not match NYSC discharge certificate name. Requires notarized correction before OETS submission.",
-                  lawyer: "Barrister T. Alabi (Regulated Immigration Counsel)",
-                  status: "In Review",
-                  opened: "2026-08-14",
-                },
-                {
-                  id: "LEG-90287",
-                  urgency: "High",
-                  title: "Tier 2 Skilled Worker Visa Rejection — Appeal Required",
-                  candidate: "Emmanuel Okafor",
-                  detail: "Home Office initial refusal on grounds of insufficient evidence of English proficiency (IELTS). Instructed candidate to re-sit OET exam and prepare appeal bundle.",
-                  lawyer: "Solicitor M. Nwosu (Fragomen LLP)",
-                  status: "Appeal Submitted",
-                  opened: "2026-08-10",
-                },
-                {
-                  id: "LEG-90301",
-                  urgency: "Standard",
-                  title: "Missing Employer Attestation Letter",
-                  candidate: "Funmi Balogun",
-                  detail: "Certificate of Sponsorship (CoS) issued but employer attestation letter for dependant visa application is outstanding. Chasing HR department.",
-                  lawyer: "In-house Immigration Paralegal",
-                  status: "Pending Documents",
-                  opened: "2026-08-16",
-                },
-              ].map((ticket) => (
-                <div
-                  key={ticket.id}
-                  style={{
-                    padding: "1.5rem",
-                    background: ticket.urgency === "Urgent" ? "rgba(239, 68, 68, 0.06)" : ticket.urgency === "High" ? "rgba(249, 115, 22, 0.06)" : "rgba(255, 255, 255, 0.04)",
-                    border: "1px solid " + (ticket.urgency === "Urgent" ? "rgba(239, 68, 68, 0.3)" : ticket.urgency === "High" ? "rgba(249, 115, 22, 0.25)" : "rgba(255, 255, 255, 0.08)"),
-                    borderRadius: "12px",
-                  }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.75rem", flexWrap: "wrap", gap: "0.5rem" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-                      <span
-                        className={ticket.urgency === "Urgent" ? "badge badge-ruby" : ticket.urgency === "High" ? "badge badge-gold" : "badge badge-navy"}
-                        style={{ fontSize: "0.7rem" }}
+            {(() => {
+              const liveLegalCases = allCandidates.flatMap((c) =>
+                (c.legalCases || []).map((lc) => ({
+                  id: lc.id || `LEG-${Math.floor(10000 + Math.random() * 90000)}`,
+                  urgency: lc.urgency || "Standard",
+                  title: lc.title || lc.category || "Legal / Immigration Case",
+                  candidate: c.account?.fullName || "Candidate",
+                  detail: lc.description || "Escalated case awaiting legal counsel review.",
+                  lawyer: "Regulated Immigration Counsel",
+                  status: lc.status || "In Review",
+                  opened: lc.submittedAt || new Date().toISOString().split("T")[0],
+                }))
+              );
+
+              return (
+                <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                  {liveLegalCases.length === 0 ? (
+                    <div style={{ textAlign: "center", padding: "3.5rem 1rem", color: "var(--slate-400)", background: "rgba(255,255,255,0.02)", borderRadius: "8px", border: "1px dashed rgba(255,255,255,0.1)" }}>
+                      <Icon name="scale" size={36} color="var(--slate-500)" style={{ margin: "0 auto 0.75rem", display: "block" }} />
+                      <strong style={{ display: "block", color: "#ffffff", marginBottom: "0.35rem", fontSize: "1rem" }}>No Active Legal Escalations</strong>
+                      <p style={{ fontSize: "0.85rem", margin: 0, color: "var(--slate-400)", maxWidth: "460px", marginInline: "auto", lineHeight: 1.5 }}>
+                        All test legal matters have been cleared for platform launch. When candidates or employers submit visa appeals or legal escalation requests, they will appear here for counsel assignment.
+                      </p>
+                    </div>
+                  ) : (
+                    liveLegalCases.map((ticket) => (
+                      <div
+                        key={ticket.id}
+                        style={{
+                          padding: "1.5rem",
+                          background: ticket.urgency === "Urgent" ? "rgba(239, 68, 68, 0.06)" : ticket.urgency === "High" ? "rgba(249, 115, 22, 0.06)" : "rgba(255, 255, 255, 0.04)",
+                          border: "1px solid " + (ticket.urgency === "Urgent" ? "rgba(239, 68, 68, 0.3)" : ticket.urgency === "High" ? "rgba(249, 115, 22, 0.25)" : "rgba(255, 255, 255, 0.08)"),
+                          borderRadius: "12px",
+                        }}
                       >
-                        {ticket.id} · {ticket.urgency}
-                      </span>
-                      <strong style={{ color: "#ffffff", fontSize: "1rem" }}>{ticket.title}</strong>
-                    </div>
-                    <span
-                      style={{
-                        fontSize: "0.75rem",
-                        fontWeight: 700,
-                        padding: "0.25rem 0.65rem",
-                        borderRadius: "20px",
-                        background: ticket.status === "In Review" ? "rgba(207,168,78,0.15)" : ticket.status === "Appeal Submitted" ? "rgba(16,185,129,0.15)" : "rgba(100,116,139,0.2)",
-                        color: ticket.status === "In Review" ? "var(--gold-400)" : ticket.status === "Appeal Submitted" ? "var(--emerald-400)" : "var(--slate-300)",
-                        border: "1px solid " + (ticket.status === "In Review" ? "rgba(207,168,78,0.3)" : ticket.status === "Appeal Submitted" ? "rgba(16,185,129,0.3)" : "rgba(255,255,255,0.1)"),
-                      }}
-                    >
-                      {ticket.status}
-                    </span>
-                  </div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.75rem", flexWrap: "wrap", gap: "0.5rem" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+                            <span
+                              className={ticket.urgency === "Urgent" ? "badge badge-ruby" : ticket.urgency === "High" ? "badge badge-gold" : "badge badge-navy"}
+                              style={{ fontSize: "0.7rem" }}
+                            >
+                              {ticket.id} · {ticket.urgency}
+                            </span>
+                            <strong style={{ color: "#ffffff", fontSize: "1rem" }}>{ticket.title}</strong>
+                          </div>
+                          <span
+                            style={{
+                              fontSize: "0.75rem",
+                              fontWeight: 700,
+                              padding: "0.25rem 0.65rem",
+                              borderRadius: "20px",
+                              background: ticket.status === "In Review" ? "rgba(207,168,78,0.15)" : ticket.status === "Appeal Submitted" ? "rgba(16,185,129,0.15)" : "rgba(100,116,139,0.2)",
+                              color: ticket.status === "In Review" ? "var(--gold-400)" : ticket.status === "Appeal Submitted" ? "var(--emerald-400)" : "var(--slate-300)",
+                              border: "1px solid " + (ticket.status === "In Review" ? "rgba(207,168,78,0.3)" : ticket.status === "Appeal Submitted" ? "rgba(16,185,129,0.3)" : "rgba(255,255,255,0.1)"),
+                            }}
+                          >
+                            {ticket.status}
+                          </span>
+                        </div>
 
-                  <p style={{ fontSize: "0.875rem", color: "var(--slate-300)", margin: "0 0 0.75rem 0" }}>{ticket.detail}</p>
+                        <p style={{ fontSize: "0.875rem", color: "var(--slate-300)", margin: "0 0 0.75rem 0" }}>{ticket.detail}</p>
 
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.75rem", color: "var(--slate-400)", flexWrap: "wrap", gap: "0.5rem" }}>
-                    <span><Icon name="user" size={12} /> Candidate: <strong style={{ color: "#ffffff" }}>{ticket.candidate}</strong></span>
-                    <span><Icon name="scale" size={12} /> {ticket.lawyer}</span>
-                    <span>Opened: {ticket.opened}</span>
-                    <div style={{ display: "flex", gap: "0.5rem" }}>
-                      <button className="btn btn-sm btn-outline-white" style={{ fontSize: "0.72rem" }}>
-                        <Icon name="fileText" size={12} /> View Case File
-                      </button>
-                      <button className="btn btn-sm btn-gold" style={{ fontSize: "0.72rem" }}>
-                        <Icon name="arrowRight" size={12} /> Mark Resolved
-                      </button>
-                    </div>
-                  </div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.75rem", color: "var(--slate-400)", flexWrap: "wrap", gap: "0.5rem" }}>
+                          <span><Icon name="user" size={12} /> Candidate: <strong style={{ color: "#ffffff" }}>{ticket.candidate}</strong></span>
+                          <span><Icon name="scale" size={12} /> {ticket.lawyer}</span>
+                          <span>Opened: {ticket.opened}</span>
+                          <div style={{ display: "flex", gap: "0.5rem" }}>
+                            <button className="btn btn-sm btn-outline-white" style={{ fontSize: "0.72rem" }}>
+                              <Icon name="fileText" size={12} /> View Case File
+                            </button>
+                            <button className="btn btn-sm btn-gold" style={{ fontSize: "0.72rem" }}>
+                              <Icon name="arrowRight" size={12} /> Mark Resolved
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
                 </div>
-              ))}
-
-              {allCandidates.filter(c => c.legalEscalation).length === 0 && (
-                <div style={{ textAlign: "center", padding: "2rem 0", color: "var(--slate-400)" }}>
-                  <Icon name="scale" size={36} style={{ margin: "0 auto 0.5rem auto", opacity: 0.4 }} />
-                  <p style={{ margin: 0 }}>No additional live legal escalation tickets from registered candidates.</p>
-                </div>
-              )}
-            </div>
+              );
+            })()}
           </div>
         )}
 
@@ -1435,9 +1494,10 @@ export default function AdminDashboard() {
               <label className="form-label form-label-dark">Sponsoring Employer</label>
               <input
                 type="text"
-                defaultValue="St. Jude Healthcare Trust"
+                defaultValue={selectedCand?.matchedJob?.employer || selectedCand?.employerInterview?.employer || "NHS Foundation Trust / Healthcare Sponsor"}
                 id="offer-employer-input"
                 className="form-control form-control-dark"
+                placeholder="e.g. Manchester University NHS Foundation Trust"
               />
             </div>
             <div className="form-group">
@@ -1456,7 +1516,7 @@ export default function AdminDashboard() {
                   const candId = selectedCand?.id || currentCandidate?.id;
                   dispatchJobOffer(
                     {
-                      employer: employerInput?.value || "St. Jude Healthcare Trust",
+                      employer: employerInput?.value || selectedCand?.matchedJob?.employer || "Sponsoring Employer",
                       position: offerPosition,
                       salary: offerSalary,
                     },

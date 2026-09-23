@@ -10,7 +10,7 @@ const CONTACT_CHANNELS = [
     title: "Head Office Address",
     desc: COMPANY_INFO.address,
     actionText: "Get Directions on Google Maps",
-    actionLink: "https://maps.google.com/?q=Lafiaji+Community+Orchid+Hotel+Road+Lekki+Ajah+Lagos+Nigeria",
+    actionLink: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(COMPANY_INFO.address)}`,
     isExternal: true,
     badge: "Official Headquarters",
     badgeColor: "#38bdf8",
@@ -20,7 +20,7 @@ const CONTACT_CHANNELS = [
     title: "Instant WhatsApp Desk",
     desc: `${COMPANY_INFO.whatsapp} · Real-time candidate support & document verification`,
     actionText: "Chat on WhatsApp Now",
-    actionLink: `https://wa.me/${COMPANY_INFO.whatsapp.replace(/[^0-9]/g, "")}`,
+    actionLink: COMPANY_INFO.whatsappLink || `https://wa.me/message/5HARTC2JVPUUO1?src=qr`,
     isExternal: true,
     badge: "Fastest Response",
     badgeColor: "#22c55e",
@@ -30,7 +30,7 @@ const CONTACT_CHANNELS = [
     title: "Direct Calling Helpline",
     desc: `${COMPANY_INFO.phone} · Mon–Fri, 08:00 – 18:00 GMT`,
     actionText: "Call Head Office Directly",
-    actionLink: `tel:${COMPANY_INFO.phone.replace(/\s+/g, "")}`,
+    actionLink: `tel:${COMPANY_INFO.phone.replace(/[^0-9+]/g, "")}`,
     isExternal: false,
     badge: "Voice Support",
     badgeColor: "#eab308",
@@ -54,7 +54,7 @@ const CONTACT_FAQS = [
   },
   {
     q: "Can I schedule an in-person appointment at the Lagos office?",
-    a: "Yes. In-person consultations are held at our head office at Lafiaji Community, Orchid Hotel Road, 2nd Toll Gate, Lekki-Ajah, Lagos. We recommend submitting an inquiry or calling ahead to schedule an appointment.",
+    a: `Yes. In-person consultations are held at our head office at ${COMPANY_INFO.address}. We recommend submitting an inquiry or contacting our WhatsApp desk ahead to schedule an appointment.`,
   },
   {
     q: "What support is provided after paying the £300 consultation fee?",
@@ -82,7 +82,7 @@ export default function Contact() {
     <div className="contact-page">
       <PageHero
         eyebrow={<><Icon name="mail" size={15} /> Official Communication Channels</>}
-        title="Contact Olorunayo Afgbeirinajo Recruitment"
+        title="Contact Olorunayo Afigbeirinajo Recruitment"
         description="Connect directly with our admissions desk, corporate employer partnership team, or executive leadership. We are committed to prompt, transparent communication."
       />
 
@@ -95,11 +95,7 @@ export default function Contact() {
         padding: "3.5rem 0",
       }}>
         <div className="container">
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-            gap: "1.5rem",
-          }}>
+          <div className="contact-channels-grid">
             {CONTACT_CHANNELS.map((ch) => (
               <div
                 key={ch.title}
@@ -176,111 +172,11 @@ export default function Contact() {
       </section>
 
       {/* ============================================================
-          SECTION: OFFICIAL SOCIAL MEDIA & COMMUNITY CHANNELS
-          ============================================================ */}
-      <section style={{
-        background: "linear-gradient(180deg, #081426 0%, #0c1c36 100%)",
-        borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
-        padding: "2.75rem 0",
-      }}>
-        <div className="container">
-          <div style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "1.25rem",
-            marginBottom: "1.75rem",
-          }}>
-            <div>
-              <span className="eyebrow" style={{ color: "#38bdf8", marginBottom: "0.25rem" }}>
-                <Icon name="globe" size={14} /> Official Social Channels
-              </span>
-              <h3 style={{ color: "#ffffff", fontSize: "1.45rem", fontWeight: 800, margin: 0 }}>
-                Connect With Us On Social Media
-              </h3>
-            </div>
-            <p style={{ color: "#94a3b8", fontSize: "0.875rem", margin: 0, maxWidth: "480px" }}>
-              Stay updated with daily international vacancy alerts, visa guidance briefings, and candidate success stories on our verified platforms.
-            </p>
-          </div>
-
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-            gap: "1rem",
-          }}>
-            {SOCIAL_LINKS.map((soc) => (
-              <a
-                key={soc.platform}
-                href={soc.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  background: "rgba(15, 31, 56, 0.6)",
-                  border: "1px solid rgba(255, 255, 255, 0.09)",
-                  borderRadius: "12px",
-                  padding: "1.1rem 1.25rem",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.85rem",
-                  textDecoration: "none",
-                  transition: "all 0.2s ease",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = "translateY(-3px)";
-                  e.currentTarget.style.borderColor = soc.color;
-                  e.currentTarget.style.background = "rgba(15, 31, 56, 0.9)";
-                  e.currentTarget.style.boxShadow = "0 8px 24px rgba(0,0,0,0.3)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = "translateY(0)";
-                  e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.09)";
-                  e.currentTarget.style.background = "rgba(15, 31, 56, 0.6)";
-                  e.currentTarget.style.boxShadow = "none";
-                }}
-              >
-                <div style={{
-                  width: "38px",
-                  height: "38px",
-                  borderRadius: "10px",
-                  background: "rgba(255, 255, 255, 0.06)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: soc.color,
-                  flexShrink: 0,
-                }}>
-                  <Icon name={soc.icon} size={18} color={soc.color} />
-                </div>
-                <div style={{ overflow: "hidden" }}>
-                  <div style={{ color: "#ffffff", fontWeight: 700, fontSize: "0.9375rem", lineHeight: 1.2 }}>
-                    {soc.platform}
-                  </div>
-                  <div style={{ color: "#94a3b8", fontSize: "0.78125rem", marginTop: "0.15rem", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>
-                    {soc.handle}
-                  </div>
-                </div>
-                <div style={{ marginLeft: "auto", color: "#64748b" }}>
-                  <Icon name="externalLink" size={13} />
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================
           SECTION 2: MAIN CONTACT FORM & EXECUTIVE OVERSIGHT
           ============================================================ */}
       <section className="section section-dark" style={{ padding: "5rem 0" }}>
         <div className="container">
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))",
-            gap: "3.5rem",
-            alignItems: "start",
-          }}>
+          <div className="contact-form-layout">
 
             {/* Left: Office Summary & Leadership */}
             <div>
@@ -415,7 +311,7 @@ export default function Contact() {
                     />
                   </div>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+                  <div className="form-row-responsive" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
                     <div className="form-group" style={{ margin: 0 }}>
                       <label className="form-label" style={{ color: "#cbd5e1", fontSize: "0.8125rem", fontWeight: 600, marginBottom: "0.35rem", display: "block" }}>
                         Email Address *

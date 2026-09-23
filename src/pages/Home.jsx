@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { COMPANY_INFO, COUNTRIES, WHY_CHOOSE_US } from "../data";
+import { COMPANY_INFO, COUNTRIES, WHY_CHOOSE_US, BRAND_PILLARS, FLYER_KEY_SERVICES, FLYER_INDUSTRIES } from "../data";
 import { Icon } from "../components/Icons";
 import { usePlatform } from "../context/PlatformContext";
 
@@ -17,6 +17,7 @@ export default function Home() {
   const { setActiveRole } = usePlatform();
   const [emailSubscribed, setEmailSubscribed] = useState(false);
   const [subscriberEmail, setSubscriberEmail] = useState("");
+
 
   const handleSubscribe = (e) => {
     e.preventDefault();
@@ -170,48 +171,41 @@ export default function Home() {
         }} />
 
         <div className="container" style={{ position: "relative", zIndex: 1 }}>
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-            gap: "4rem",
-            alignItems: "center",
-          }}>
+          <div className="hero-layout-grid">
 
-            {/* Left Content */}
+            {/* Left Content — Official Flyer Branding */}
             <div>
-              {/* Trust Tag */}
+              {/* Trust Badge */}
               <div style={{
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "0.5rem",
-                background: "rgba(132, 204, 22, 0.15)",
-                border: "1px solid rgba(132, 204, 22, 0.4)",
-                padding: "0.35rem 0.9rem",
+                background: "#f0fdf4",
+                border: "1px solid #bbf7d0",
+                padding: "0.4rem 1rem",
                 borderRadius: "9999px",
                 marginBottom: "1.25rem",
               }}>
-                <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#84cc16", display: "inline-block", boxShadow: "0 0 8px #84cc16" }} />
-                <span style={{ fontSize: "0.8125rem", fontWeight: 700, color: "#4d7c0f", letterSpacing: "0.02em", textTransform: "uppercase" }}>
-                  Verified International Recruitment Agency
+                <Icon name="award" size={16} color="#16a34a" />
+                <span style={{ fontSize: "0.8125rem", fontWeight: 800, color: "#15803d", letterSpacing: "0.06em", textTransform: "uppercase" }}>
+                  Global Opportunities • Brighter Tomorrows
                 </span>
               </div>
 
               <h1 style={{
-                fontSize: "clamp(2.4rem, 4.5vw, 3.75rem)",
+                fontSize: "clamp(2.4rem, 4.5vw, 3.85rem)",
                 fontWeight: 900,
                 color: "#0f172a",
-                lineHeight: 1.15,
+                lineHeight: 1.12,
                 letterSpacing: "-0.03em",
-                marginBottom: "1.25rem",
+                margin: "0 0 1.25rem 0",
               }}>
-                Connecting Qualified Talent with<br />
+                GLOBAL RECRUITMENT<br />
                 <span style={{
-                  background: "linear-gradient(135deg, #65a30d 0%, #84cc16 60%, #10b981 100%)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
+                  color: "#65a30d",
                   display: "inline-block",
                 }}>
-                  Global Opportunities.
+                  SOLUTIONS.
                 </span>
               </h1>
 
@@ -219,29 +213,32 @@ export default function Home() {
                 fontSize: "1.0625rem",
                 color: "#475569",
                 lineHeight: 1.7,
-                marginBottom: "2.25rem",
+                marginBottom: "1.75rem",
                 maxWidth: "540px",
               }}>
-                Join thousands of healthcare, tech, engineering, and qualified specialists relocating to the <strong>United Kingdom, Canada, United States, Europe, and Australia</strong> with verified work visas &amp; Certificate of Sponsorship (CoS).
+                We connect skilled and qualified professionals with reputable employers worldwide, delivering reliable, ethical and professional recruitment solutions that build a stronger workforce and a better future.
               </p>
 
-              {/* Action Buttons: Green Pill + Dark Pill */}
+              {/* Action Buttons: Vibrant Leafy Green Pill + Deep Midnight Navy Pill */}
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1rem", marginBottom: "2rem" }}>
                 <Link
                   to="/jobs"
                   style={{
-                    background: "linear-gradient(135deg, #84cc16 0%, #65a30d 100%)",
+                    background: "#65a30d",
                     color: "#ffffff",
-                    fontWeight: 700,
+                    fontWeight: 800,
                     fontSize: "0.95rem",
                     padding: "0.9rem 2.25rem",
                     borderRadius: "9999px",
-                    boxShadow: "0 6px 20px rgba(132, 204, 22, 0.4)",
+                    boxShadow: "0 8px 24px rgba(101, 163, 13, 0.35)",
                     transition: "all 0.2s ease",
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "0.6rem",
+                    textDecoration: "none",
                   }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = "#558b0b"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = "#65a30d"; }}
                 >
                   <Icon name="search" size={17} />
                   Explore Global Vacancies
@@ -253,29 +250,32 @@ export default function Home() {
                   style={{
                     background: "#0f172a",
                     color: "#ffffff",
-                    fontWeight: 700,
+                    fontWeight: 800,
                     fontSize: "0.95rem",
                     padding: "0.9rem 2.25rem",
                     borderRadius: "9999px",
-                    boxShadow: "0 4px 14px rgba(15, 23, 42, 0.2)",
+                    boxShadow: "0 8px 24px rgba(15, 23, 42, 0.25)",
                     transition: "all 0.2s ease",
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "0.6rem",
+                    textDecoration: "none",
                   }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = "#1e293b"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = "#0f172a"; }}
                 >
-                  <Icon name="userPlus" size={17} />
+                  <Icon name="globe" size={17} />
                   Start 12-Stage Pathway
                 </Link>
               </div>
 
               {/* Micro Trust Proof */}
-              <div style={{ display: "flex", alignItems: "center", gap: "1.5rem", flexWrap: "wrap", fontSize: "0.8125rem", color: "#64748b" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "1.5rem", flexWrap: "wrap", fontSize: "0.8125rem", color: "#475569" }}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
                   <Icon name="checkCircle" size={16} color="#16a34a" /> 100% Ethical Recruitment
                 </span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
-                  <Icon name="checkCircle" size={16} color="#16a34a" /> Visa &amp; Relocation Support
+                  <Icon name="checkCircle" size={16} color="#16a34a" /> Visa &amp; Immigration Guidance
                 </span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
                   <Icon name="checkCircle" size={16} color="#16a34a" /> Verified Sponsoring Employers
@@ -476,6 +476,351 @@ export default function Home() {
         </div>
       </section>
 
+      {/* =========================================================================
+          1B. OFFICIAL BRAND PILLARS (DIRECT FROM FLYER)
+          ========================================================================= */}
+      <section style={{
+        background: "linear-gradient(135deg, #002e23 0%, #00382B 50%, #034837 100%)",
+        borderTop: "3px solid #D4AF37",
+        borderBottom: "1px solid rgba(212, 175, 55, 0.3)",
+        padding: "3.5rem 0",
+        position: "relative",
+        boxShadow: "inset 0 10px 30px rgba(0,0,0,0.3)",
+      }}>
+        <div className="container">
+          <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
+            <span style={{
+              display: "inline-block",
+              color: "#F3C644",
+              fontWeight: 800,
+              fontSize: "0.8125rem",
+              letterSpacing: "0.15em",
+              textTransform: "uppercase",
+              marginBottom: "0.4rem",
+            }}>
+              Core Tenets of Our Global Mission
+            </span>
+            <h2 style={{
+              color: "#ffffff",
+              fontSize: "clamp(1.5rem, 3vw, 2.1rem)",
+              fontWeight: 800,
+              letterSpacing: "-0.02em",
+              margin: 0,
+            }}>
+              Built on Excellence, Trust &amp; Verified Results
+            </h2>
+          </div>
+
+          <div className="brand-pillars-grid">
+            {BRAND_PILLARS.map((p) => (
+              <div
+                key={p.title}
+                style={{
+                  background: "rgba(255, 255, 255, 0.05)",
+                  border: "1px solid rgba(212, 175, 55, 0.35)",
+                  borderRadius: "18px",
+                  padding: "1.75rem 1.25rem",
+                  textAlign: "center",
+                  transition: "all 0.25s ease",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = "translateY(-4px)";
+                  e.currentTarget.style.borderColor = "#F3C644";
+                  e.currentTarget.style.background = "rgba(212, 175, 55, 0.12)";
+                  e.currentTarget.style.boxShadow = "0 12px 30px rgba(0, 0, 0, 0.4)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = "translateY(0)";
+                  e.currentTarget.style.borderColor = "rgba(212, 175, 55, 0.35)";
+                  e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
+                  e.currentTarget.style.boxShadow = "none";
+                }}
+              >
+                {/* Circular Gold Crest Badge */}
+                <div style={{
+                  width: "64px",
+                  height: "64px",
+                  borderRadius: "50%",
+                  background: "linear-gradient(135deg, #F3C644 0%, #D4AF37 50%, #996515 100%)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "#00281F",
+                  marginBottom: "1rem",
+                  boxShadow: "0 0 20px rgba(212, 175, 55, 0.45)",
+                  border: "2px solid #ffffff",
+                }}>
+                  <Icon name={p.icon} size={28} />
+                </div>
+                <h3 style={{
+                  color: "#ffffff",
+                  fontSize: "0.95rem",
+                  fontWeight: 800,
+                  letterSpacing: "0.04em",
+                  textTransform: "uppercase",
+                  marginBottom: "0.5rem",
+                }}>
+                  {p.title}
+                </h3>
+                <p style={{
+                  color: "#cbd5e1",
+                  fontSize: "0.8125rem",
+                  lineHeight: 1.5,
+                  margin: 0,
+                }}>
+                  {p.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          1C. OFFICIAL OPERATIONAL SCOPE: KEY SERVICES & SECTORS WE RECRUIT FOR
+          ========================================================================= */}
+      <section style={{
+        background: "#081320",
+        padding: "5rem 0",
+        borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+      }}>
+        <div className="container">
+          {/* Section Header */}
+          <div style={{ textAlign: "center", maxWidth: "800px", margin: "0 auto 3.5rem auto" }}>
+            <span style={{
+              color: "#F3C644",
+              fontWeight: 800,
+              fontSize: "0.85rem",
+              letterSpacing: "0.1em",
+              textTransform: "uppercase",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.4rem",
+              marginBottom: "0.6rem",
+            }}>
+              <Icon name="checkCircle" size={16} /> Official Operational Scope
+            </span>
+            <h2 style={{
+              color: "#ffffff",
+              fontSize: "clamp(1.85rem, 3.5vw, 2.5rem)",
+              fontWeight: 800,
+              lineHeight: 1.25,
+              marginBottom: "1rem",
+              letterSpacing: "-0.02em",
+            }}>
+              Comprehensive Key Services &amp; Global Industries
+            </h2>
+            <p style={{ color: "#94a3b8", fontSize: "0.95rem", lineHeight: 1.6, margin: 0 }}>
+              From personalized candidate assessment to international contract facilitation and deployment, we uphold international benchmarks every step of the way.
+            </p>
+          </div>
+
+          <div className="operational-scope-grid">
+
+            {/* Column 1: KEY SERVICES (7 Key Services from Official Flyer) */}
+            <div style={{
+              background: "rgba(15, 31, 56, 0.75)",
+              border: "1px solid rgba(212, 175, 55, 0.3)",
+              borderRadius: "20px",
+              padding: "2.25rem",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              boxShadow: "0 15px 35px rgba(0, 0, 0, 0.35)",
+            }}>
+              <div>
+                <div style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.6rem",
+                  background: "linear-gradient(135deg, #00382B 0%, #054B3A 100%)",
+                  color: "#F3C644",
+                  padding: "0.4rem 1rem",
+                  borderRadius: "30px",
+                  fontWeight: 800,
+                  fontSize: "0.875rem",
+                  letterSpacing: "0.05em",
+                  textTransform: "uppercase",
+                  marginBottom: "1.5rem",
+                  border: "1px solid rgba(212, 175, 55, 0.4)",
+                }}>
+                  <Icon name="briefcase" size={16} />
+                  <span>Key Services</span>
+                </div>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
+                  {FLYER_KEY_SERVICES.map((srv, idx) => (
+                    <div
+                      key={srv.name}
+                      style={{
+                        display: "flex",
+                        alignItems: "flex-start",
+                        gap: "0.85rem",
+                        paddingBottom: idx !== FLYER_KEY_SERVICES.length - 1 ? "0.95rem" : "0",
+                        borderBottom: idx !== FLYER_KEY_SERVICES.length - 1 ? "1px solid rgba(255, 255, 255, 0.06)" : "none",
+                      }}
+                    >
+                      <div style={{
+                        width: "26px",
+                        height: "26px",
+                        borderRadius: "50%",
+                        background: "rgba(212, 175, 55, 0.15)",
+                        color: "#F3C644",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                        marginTop: "0.15rem",
+                      }}>
+                        <Icon name="checkCircle" size={15} />
+                      </div>
+                      <div>
+                        <strong style={{ color: "#ffffff", fontSize: "0.95rem", display: "block", marginBottom: "0.2rem" }}>
+                          {srv.name}
+                        </strong>
+                        <span style={{ color: "#94a3b8", fontSize: "0.825rem", lineHeight: 1.45 }}>
+                          {srv.desc}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ marginTop: "2rem", paddingTop: "1.25rem", borderTop: "1px solid rgba(255, 255, 255, 0.08)" }}>
+                <Link
+                  to="/services"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    color: "#F3C644",
+                    fontWeight: 700,
+                    fontSize: "0.875rem",
+                    textDecoration: "none",
+                  }}
+                >
+                  <span>Explore Full Service Delivery Portfolio</span>
+                  <Icon name="arrowRight" size={14} />
+                </Link>
+              </div>
+            </div>
+
+            {/* Column 2: INDUSTRIES WE RECRUIT FOR (6 Sectors from Official Flyer) */}
+            <div style={{
+              background: "rgba(15, 31, 56, 0.75)",
+              border: "1px solid rgba(56, 189, 248, 0.3)",
+              borderRadius: "20px",
+              padding: "2.25rem",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              boxShadow: "0 15px 35px rgba(0, 0, 0, 0.35)",
+            }}>
+              <div>
+                <div style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.6rem",
+                  background: "linear-gradient(135deg, #0c2d48 0%, #145da0 100%)",
+                  color: "#ffffff",
+                  padding: "0.4rem 1rem",
+                  borderRadius: "30px",
+                  fontWeight: 800,
+                  fontSize: "0.875rem",
+                  letterSpacing: "0.05em",
+                  textTransform: "uppercase",
+                  marginBottom: "1.5rem",
+                  border: "1px solid rgba(56, 189, 248, 0.4)",
+                }}>
+                  <Icon name="grid" size={16} />
+                  <span>Industries We Recruit For</span>
+                </div>
+
+                <div className="industries-subgrid">
+                  {FLYER_INDUSTRIES.map((ind) => (
+                    <div
+                      key={ind.name}
+                      style={{
+                        background: "rgba(255, 255, 255, 0.04)",
+                        border: "1px solid rgba(255, 255, 255, 0.08)",
+                        borderRadius: "14px",
+                        padding: "1.1rem",
+                        transition: "all 0.2s ease",
+                      }}
+                    >
+                      <div style={{
+                        width: "38px",
+                        height: "38px",
+                        borderRadius: "10px",
+                        background: `${ind.color}1a`,
+                        color: ind.color,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginBottom: "0.75rem",
+                      }}>
+                        <Icon name={ind.icon} size={18} />
+                      </div>
+                      <h4 style={{ color: "#ffffff", fontSize: "0.9rem", fontWeight: 700, margin: "0 0 0.35rem 0" }}>
+                        {ind.name}
+                      </h4>
+                      <div style={{ color: "#94a3b8", fontSize: "0.78rem", lineHeight: 1.45 }}>
+                        {ind.roles}
+                      </div>
+                      <div style={{
+                        fontSize: "0.7rem",
+                        fontWeight: 700,
+                        color: ind.color,
+                        marginTop: "0.6rem",
+                      }}>
+                        ● {ind.demand}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div style={{
+                  background: "rgba(255, 255, 255, 0.04)",
+                  borderRadius: "10px",
+                  padding: "0.85rem 1rem",
+                  textAlign: "center",
+                  color: "#F3C644",
+                  fontSize: "0.8125rem",
+                  fontWeight: 800,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  border: "1px dashed rgba(212, 175, 55, 0.35)",
+                }}>
+                  ✦ And Many More Industries Worldwide ✦
+                </div>
+              </div>
+
+              <div style={{ marginTop: "2rem", paddingTop: "1.25rem", borderTop: "1px solid rgba(255, 255, 255, 0.08)" }}>
+                <Link
+                  to="/industries"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    color: "#38bdf8",
+                    fontWeight: 700,
+                    fontSize: "0.875rem",
+                    textDecoration: "none",
+                  }}
+                >
+                  <span>View All Global Industry Sectors</span>
+                  <Icon name="arrowRight" size={14} />
+                </Link>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
 
       {/* =========================================================================
           2. WHY CHOOSE US? SECTION (Everything you need in one platform)

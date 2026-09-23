@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useParams } from "react-router-dom";
-import { SERVICES, COMPANY_INFO } from "../data";
+import { SERVICES, COMPANY_INFO, FLYER_KEY_SERVICES } from "../data";
 import { Icon } from "../components/Icons";
 
 export function ServicesHub() {
@@ -8,19 +8,59 @@ export function ServicesHub() {
     <div>
       {/* Header */}
       <section style={{
-        background: "linear-gradient(135deg, #060d19 0%, #0f2038 100%)",
+        background: "linear-gradient(135deg, #002e23 0%, #00382B 50%, #0f2038 100%)",
         color: "#ffffff",
         padding: "4.5rem 0",
-        borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+        borderBottom: "1px solid rgba(212, 175, 55, 0.2)",
       }}>
         <div className="container">
-          <span className="eyebrow eyebrow-dark"><Icon name="briefcase" size={16} /> Global Workforce Solutions</span>
+          <span className="eyebrow eyebrow-dark" style={{ color: "#F3C644" }}>
+            <Icon name="briefcase" size={16} /> Global Recruitment Solutions
+          </span>
           <h1 style={{ fontSize: "2.75rem", fontWeight: 800, color: "#ffffff", marginBottom: "1rem" }}>
-            Our Recruitment & Workforce Services
+            Our Recruitment &amp; Workforce Services
           </h1>
-          <p style={{ fontSize: "1.125rem", color: "var(--slate-300)", maxWidth: "700px", lineHeight: 1.6 }}>
-            Comprehensive international recruitment, executive search, healthcare staffing, immigration guidance, and corporate talent advisory.
+          <p style={{ fontSize: "1.125rem", color: "var(--slate-300)", maxWidth: "720px", lineHeight: 1.6, marginBottom: "2rem" }}>
+            Connecting People • Creating Opportunities • Building Global Careers. Comprehensive candidate sourcing, CV enhancement, interview preparation, and overseas employment support.
           </p>
+
+          {/* 7 Key Services Grid from Flyer */}
+          <div style={{
+            background: "rgba(10, 24, 46, 0.75)",
+            border: "1px solid rgba(212, 175, 55, 0.35)",
+            borderRadius: "20px",
+            padding: "2rem",
+            marginTop: "1.5rem",
+          }}>
+            <div style={{
+              fontSize: "0.8125rem",
+              fontWeight: 800,
+              color: "#F3C644",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              marginBottom: "1rem",
+              display: "flex",
+              alignItems: "center",
+              gap: "0.4rem",
+            }}>
+              <Icon name="checkCircle" size={16} /> 7 Core Operational Capabilities
+            </div>
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+              gap: "1rem",
+            }}>
+              {FLYER_KEY_SERVICES.map((srv) => (
+                <div key={srv.name} style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
+                  <Icon name="checkCircle" size={17} color="#F3C644" style={{ flexShrink: 0, marginTop: "0.15rem" }} />
+                  <div>
+                    <strong style={{ color: "#ffffff", fontSize: "0.9rem", display: "block" }}>{srv.name}</strong>
+                    <span style={{ color: "#94a3b8", fontSize: "0.78125rem" }}>{srv.desc}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 

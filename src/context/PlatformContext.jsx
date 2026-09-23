@@ -9,14 +9,17 @@ import {
   subscribeToAuditLogs,
   saveLiveChatMessageToFirestore,
   subscribeToLiveChatMessages,
+  clearAllLiveChatsFromFirestore,
+  clearAllCandidatesFromFirestore,
+  clearAllEmployersFromFirestore,
 } from "../firebase/dbService";
 import { uploadReceiptToStorage, uploadDocumentToStorage } from "../firebase/storageService";
 
 const PlatformContext = createContext(null);
 
-const STORAGE_KEY = "oarl_platform_v2";
+const STORAGE_KEY = "oarl_platform_launch_v2";
 
-const createFreshCandidate = (accountData = {}) => ({
+export const createFreshCandidate = (accountData = {}) => ({
   id: "cand-" + Math.floor(100000 + Math.random() * 900000),
   account: {
     fullName: accountData.fullName || "",
@@ -56,7 +59,7 @@ const createFreshCandidate = (accountData = {}) => ({
   cvEnhancement: {
     status: "Not Started",
     version: "N/A",
-    recruiterNotes: "Awaiting £300 consultation payment and candidate profile completion.",
+    recruiterNotes: "Awaiting candidate profile completion and document upload for CV enhancement review.",
     downloadUrl: null,
   },
   preInterview: {
@@ -65,7 +68,7 @@ const createFreshCandidate = (accountData = {}) => ({
     scheduledTime: null,
     consultant: "Senior Recruitment Consultant",
     method: "Video Call (Google Meet / Teams)",
-    notes: "Will be scheduled upon CV enhancement approval.",
+    notes: "Will be scheduled upon CV review completion.",
   },
   assessment: {
     status: "Not Started",
@@ -105,19 +108,51 @@ const createFreshCandidate = (accountData = {}) => ({
       type: "info",
     },
   ],
-  messages: [
-    {
-      id: "msg-1",
-      sender: "OARL Admissions Team",
-      text: "Welcome! Our team is available to assist you throughout your international journey. Complete your profile and documents to unlock your consultation.",
-      time: "Just now",
-      isSelf: false,
-    },
-  ],
+  messages: [],
 });
 
 export function PlatformProvider({ children }) {
-  // Load saved state or default
+  // Comprehensive Launch Sweep: wipes all test accounts and chats from memory, localStorage, and Firestore
+  const sweepAllAccountsAndChats = async () => {
+    setAllCandidates([]);
+    setCurrentCandidate(null);
+    setEmployerUser(null);
+
+    try {
+      const allKeys = Object.keys(localStorage);
+      allKeys.forEach((key) => {
+        if (key.startsWith("oarl_") && !key.includes("_jobs") && !key.includes("admin_session")) {
+          localStorage.removeItem(key);
+        }
+      });
+      localStorage.setItem("oarl_platform_clean_launch_v2", "true");
+    } catch (e) {
+      console.warn("Storage sweep error:", e);
+    }
+
+    if (isFirebaseConfigured) {
+      await Promise.all([
+        clearAllCandidatesFromFirestore(),
+        clearAllLiveChatsFromFirestore(),
+        clearAllEmployersFromFirestore(),
+      ]);
+    }
+    console.log("[OARL Production Launch Sweep] All test candidate accounts, employer records, and chats successfully wiped.");
+  };
+
+  // Run automatically on first mount of production launch
+  useEffect(() => {
+    try {
+      const swept = localStorage.getItem("oarl_platform_clean_launch_v2");
+      if (!swept) {
+        sweepAllAccountsAndChats();
+      }
+    } catch (e) {
+      console.warn("Storage auto sweep error:", e);
+    }
+  }, []);
+
+  // Load saved state or clean production defaults
   const [activeRole, setActiveRole] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY + "_role");
@@ -130,24 +165,22 @@ export function PlatformProvider({ children }) {
   const [currentCandidate, setCurrentCandidate] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY + "_candidate");
-      if (saved) return JSON.parse(saved);
-      // default to nurse offer demo preset so platform is vibrant on load
-      return DEMO_PRESETS[0].data;
+      return saved ? JSON.parse(saved) : null;
     } catch {
-      return DEMO_PRESETS[0].data;
+      return null;
     }
   });
 
   const [allCandidates, setAllCandidates] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY + "_all_candidates");
-      if (saved) return JSON.parse(saved);
-      return DEMO_PRESETS.map((p) => ({ ...p.data, id: p.id }));
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return DEMO_PRESETS.map((p) => ({ ...p.data, id: p.id }));
+      return [];
     }
   });
 
+  // Preserve verified active vacancies/jobs for platform launch
   const [jobs, setJobs] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY + "_jobs");
@@ -160,29 +193,9 @@ export function PlatformProvider({ children }) {
   const [employerUser, setEmployerUser] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY + "_employer");
-      return saved
-        ? JSON.parse(saved)
-        : {
-            companyName: "St. Jude Healthcare Trust",
-            email: "recruitment@stjudehealth.co.uk",
-            contactPerson: "Dr. Rachel Higgins (Head of Talent)",
-            phone: "+44 161 829 4000",
-            country: "United Kingdom",
-            industry: "Healthcare & Medical",
-            verified: true,
-            postedJobs: ["job-001"],
-          };
+      return saved ? JSON.parse(saved) : null;
     } catch {
-      return {
-        companyName: "St. Jude Healthcare Trust",
-        email: "recruitment@stjudehealth.co.uk",
-        contactPerson: "Dr. Rachel Higgins (Head of Talent)",
-        phone: "+44 161 829 4000",
-        country: "United Kingdom",
-        industry: "Healthcare & Medical",
-        verified: true,
-        postedJobs: ["job-001"],
-      };
+      return null;
     }
   });
 
@@ -193,18 +206,11 @@ export function PlatformProvider({ children }) {
         ? JSON.parse(saved)
         : [
             {
-              id: "log-1",
-              timestamp: new Date(Date.now() - 3600000 * 2).toISOString(),
+              id: "log-prod-launch",
+              timestamp: new Date().toISOString(),
               admin: "Pastor Olorunayo Oke (CEO)",
-              action: "Candidate Stage Update",
-              details: "Approved CV Enhancement v2.1 for candidate Amina Adeyemi",
-            },
-            {
-              id: "log-2",
-              timestamp: new Date(Date.now() - 3600000 * 6).toISOString(),
-              admin: "Sarah Jenkins (Lead Recruiter)",
-              action: "Employer Interview Scheduled",
-              details: "Scheduled NHS Interview for candidate Amina Adeyemi with St. Jude Trust",
+              action: "Platform Initialized for Production Launch",
+              details: "All test candidate and employer accounts cleared. Platform ready for live international recruitment.",
             },
           ];
     } catch {
@@ -225,6 +231,8 @@ export function PlatformProvider({ children }) {
     try {
       if (currentCandidate) {
         localStorage.setItem(STORAGE_KEY + "_candidate", JSON.stringify(currentCandidate));
+      } else {
+        localStorage.removeItem(STORAGE_KEY + "_candidate");
       }
     } catch (e) {
       console.error(e);
@@ -249,7 +257,11 @@ export function PlatformProvider({ children }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY + "_employer", JSON.stringify(employerUser));
+      if (employerUser) {
+        localStorage.setItem(STORAGE_KEY + "_employer", JSON.stringify(employerUser));
+      } else {
+        localStorage.removeItem(STORAGE_KEY + "_employer");
+      }
     } catch (e) {
       console.error(e);
     }
@@ -318,6 +330,22 @@ export function PlatformProvider({ children }) {
 
     // Listen to Firestore Live Chat Messages in real-time
     const unsubscribeChats = subscribeToLiveChatMessages((incomingChats) => {
+      if (!incomingChats || incomingChats.length === 0) {
+        // All chats swept/empty in Firestore: clear messages from all candidate states
+        setAllCandidates((prev) =>
+          prev
+            .filter((c) => !c.id.startsWith("guest-") && c.account?.email !== "visitor@live.chat")
+            .map((c) => ({
+              ...c,
+              messages: [],
+              unreadForAdmin: false,
+              unreadCount: 0,
+            }))
+        );
+        setCurrentCandidate((curr) => (curr ? { ...curr, messages: [] } : null));
+        return;
+      }
+
       if (incomingChats && incomingChats.length > 0) {
         // Check for brand new incoming messages to trigger real-time toast and chime
         let hasNewIncomingFromUser = false;
@@ -955,6 +983,27 @@ export function PlatformProvider({ children }) {
     }
   };
 
+  const clearAllChats = async () => {
+    setAllCandidates((prev) =>
+      prev
+        .filter((c) => !c.id.startsWith("guest-") && c.account?.email !== "visitor@live.chat")
+        .map((c) => ({
+          ...c,
+          messages: [],
+          unreadForAdmin: false,
+          unreadCount: 0,
+        }))
+    );
+    setCurrentCandidate((curr) => (curr ? { ...curr, messages: [] } : null));
+    seenMessageIdsRef.current.clear();
+    setChatToast(null);
+
+    if (isFirebaseConfigured) {
+      await clearAllLiveChatsFromFirestore();
+    }
+    addAuditLog("Live Chats Swept", "All live chat conversations cleared from platform and database.");
+  };
+
   const markChatAsUnread = (candidateId) => {
     if (!candidateId) return;
     let candToSave = null;
@@ -1281,18 +1330,53 @@ export function PlatformProvider({ children }) {
 
   // Helpers
   const addNotification = (notif) => {
-    const newN = {
-      id: "notif-" + Date.now(),
-      time: "Just now",
-      read: false,
-      ...notif,
-    };
-    setCurrentCandidate((prev) => ({
-      ...prev,
-      notifications: [newN, ...(prev.notifications || [])],
-    }));
+  const newN = {
+    id: "notif-" + Date.now(),
+    time: "Just now",
+    read: false,
+    ...notif,
   };
+  setCurrentCandidate((prev) => ({
+    ...prev,
+    notifications: [newN, ...(prev.notifications || [])],
+  }));
+};
 
+// Delete a specific notification by id
+const deleteNotification = (notifId) => {
+  setCurrentCandidate((prev) => ({
+    ...prev,
+    notifications: (prev.notifications || []).filter((n) => n.id !== notifId),
+  }));
+  // Also update in allCandidates if present
+  setAllCandidates((prev) =>
+    prev.map((c) => {
+      if (c.id === currentCandidate?.id) {
+        return {
+          ...c,
+          notifications: (c.notifications || []).filter((n) => n.id !== notifId),
+        };
+      }
+      return c;
+    })
+  );
+};
+
+// Clear all notifications for current candidate
+const clearAllNotifications = () => {
+  setCurrentCandidate((prev) => ({
+    ...prev,
+    notifications: [],
+  }));
+  setAllCandidates((prev) =>
+    prev.map((c) => {
+      if (c.id === currentCandidate?.id) {
+        return { ...c, notifications: [] };
+      }
+      return c;
+    })
+  );
+};
   const addAuditLog = (action, details) => {
     const newLog = {
       id: "log-" + Date.now(),
@@ -1334,6 +1418,8 @@ export function PlatformProvider({ children }) {
         allCandidates,
         jobs,
         employerUser,
+        setEmployerUser,
+        createFreshCandidate,
         auditLogs,
         registerCandidate,
         registerCandidateComplete,
@@ -1347,6 +1433,8 @@ export function PlatformProvider({ children }) {
         submitLegalCase,
         sendCandidateMessage,
         sendAdminReply,
+        clearAllChats,
+        sweepAllAccountsAndChats,
         postNewJob,
         setCandidateStageDirect,
         advanceCandidateToNextStage,
@@ -1360,6 +1448,8 @@ export function PlatformProvider({ children }) {
         loadDemoPreset,
         calculateProfileCompletion,
         addNotification,
+        deleteNotification,
+        clearAllNotifications,
         isFirebaseConfigured,
         firebaseUser,
         registerCandidateWithFirebase,

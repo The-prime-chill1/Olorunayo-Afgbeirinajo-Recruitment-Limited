@@ -16,7 +16,7 @@ export default function Seal({ size = 220, spin = true }) {
       />
       <text fontSize="9.5" letterSpacing="4" fill="#e4c77a" fontFamily="Inter, sans-serif" fontWeight="600">
         <textPath href="#sealCirclePath" startOffset="2%">
-          OLORUNAYO AFGBEIRINAJO RECRUITMENT · GLOBAL OPPORTUNITIES ·
+          OLORUNAYO AFIGBEIRINAJO RECRUITMENT · GLOBAL OPPORTUNITIES ·
         </textPath>
       </text>
       <g stroke="#c9a24b" strokeWidth="1" opacity="0.8" fill="none">

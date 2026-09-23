@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Crop Helper</title>
+</head>
+<body>
+  <h1>Cropping assets...</h1>
+  <div id="status">Starting...</div>
+  <script>
+    async function cropAndSave() {
+      const img = new Image();
+      img.src = '/official-brochure.png';
+      await new Promise(r => img.onload = r);
+      document.getElementById('status').innerText = 'Loaded image: ' + img.naturalWidth + 'x' + img.naturalHeight;
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+
+      // 1. Left page (Founder & CEO Message)
+      const canvasLeft = document.createElement('canvas');
+      canvasLeft.width = Math.floor(w * 0.5);
+      canvasLeft.height = h;
+      const ctxLeft = canvasLeft.getContext('2d');
+      ctxLeft.drawImage(img, 0, 0, canvasLeft.width, h, 0, 0, canvasLeft.width, h);
+      await fetch('/api/save-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'ceo-message-page.png', data: canvasLeft.toDataURL('image/png') })
+      });
+
+      // 2. Right page (Brand & WhatsApp QR Hub)
+      const canvasRight = document.createElement('canvas');
+      canvasRight.width = Math.floor(w * 0.5);
+      canvasRight.height = h;
+      const ctxRight = canvasRight.getContext('2d');
+      ctxRight.drawImage(img, Math.floor(w * 0.5), 0, canvasRight.width, h, 0, 0, canvasRight.width, h);
+      await fetch('/api/save-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'brand-hub-page.png', data: canvasRight.toDataURL('image/png') })
+      });
+
+      // 3. CEO Portrait
+      const canvasCeo = document.createElement('canvas');
+      // On left page, Pastor Olorunayo is at the top left/center:
+      const ceoX = 0;
+      const ceoY = Math.floor(h * 0.08);
+      const ceoW = Math.floor(w * 0.22);
+      const ceoH = Math.floor(h * 0.45);
+      canvasCeo.width = ceoW;
+      canvasCeo.height = ceoH;
+      const ctxCeo = canvasCeo.getContext('2d');
+      ctxCeo.drawImage(img, ceoX, ceoY, ceoW, ceoH, 0, 0, ceoW, ceoH);
+      await fetch('/api/save-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'ceo-portrait.png', data: canvasCeo.toDataURL('image/png') })
+      });
+
+      document.getElementById('status').innerText = 'All images cropped and saved successfully!';
+    }
+    cropAndSave();
+  </script>
+</body>
+</html>

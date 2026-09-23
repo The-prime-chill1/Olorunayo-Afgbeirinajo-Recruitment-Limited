@@ -2,6 +2,28 @@ import { firebaseConfig, isFirebaseConfigured } from "./config";
 
 const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
 
+// Rate limit / 429 backoff mechanism to protect Firestore quota
+let rateLimitCooldownUntil = 0;
+let rateLimitWarningLogged = false;
+
+export function isFirestoreRateLimited() {
+  return Date.now() < rateLimitCooldownUntil;
+}
+
+export function handleFirestoreRateLimit(endpoint = "Firestore") {
+  // Set cooldown for 5 minutes when a 429 is encountered
+  rateLimitCooldownUntil = Date.now() + 5 * 60 * 1000;
+  if (!rateLimitWarningLogged) {
+    console.warn(
+      `[Firestore REST] Rate Limit / Quota (429) encountered for ${endpoint}. Pausing Firestore polling for 5 minutes to prevent network spam and allow quota reset. Local app data and storage will continue seamlessly.`
+    );
+    rateLimitWarningLogged = true;
+    setTimeout(() => {
+      rateLimitWarningLogged = false;
+    }, 5 * 60 * 1000);
+  }
+}
+
 // Robust recursive converter to Firestore REST value format
 export function toFirestoreValue(value) {
   if (value === null || value === undefined) {
@@ -88,6 +110,9 @@ export async function saveCandidateToFirestore(candidateId, candidateData, idTok
     console.warn("[Firestore REST] Firebase not configured or invalid candidateId");
     return { success: false, reason: "not_configured" };
   }
+  if (isFirestoreRateLimited()) {
+    return { success: false, reason: "rate_limited" };
+  }
 
   try {
     const headers = { "Content-Type": "application/json" };
@@ -111,6 +136,11 @@ export async function saveCandidateToFirestore(candidateId, candidateData, idTok
       body: JSON.stringify(payload),
     });
 
+    if (response.status === 429) {
+      handleFirestoreRateLimit("candidates");
+      return { success: false, error: "rate_limited_429" };
+    }
+
     if (!response.ok) {
       const errData = await response.json().catch(() => ({}));
       console.warn("[Firestore REST] PATCH attempt result:", response.status, errData);
@@ -122,6 +152,11 @@ export async function saveCandidateToFirestore(candidateId, candidateData, idTok
         headers,
         body: JSON.stringify(payload),
       });
+
+      if (postRes.status === 429) {
+        handleFirestoreRateLimit("candidates");
+        return { success: false, error: "rate_limited_429" };
+      }
 
       if (!postRes.ok) {
         const postErr = await postRes.json().catch(() => ({}));
@@ -142,10 +177,14 @@ export async function saveCandidateToFirestore(candidateId, candidateData, idTok
  * Fetch candidate document from Firestore
  */
 export async function getCandidateFromFirestore(candidateId) {
-  if (!isFirebaseConfigured || !candidateId) return null;
+  if (!isFirebaseConfigured || !candidateId || isFirestoreRateLimited()) return null;
   try {
     const url = `${FIRESTORE_BASE}/candidates/${candidateId}?key=${firebaseConfig.apiKey}`;
     const response = await fetch(url);
+    if (response.status === 429) {
+      handleFirestoreRateLimit("candidates");
+      return null;
+    }
     if (!response.ok) return null;
     const doc = await response.json();
     return fromFirestoreDocument(doc);
@@ -162,14 +201,21 @@ export function subscribeToAllCandidates(onUpdate) {
   if (!isFirebaseConfigured) return () => {};
 
   const fetchCandidates = async () => {
+    if (isFirestoreRateLimited()) return;
     try {
       const url = `${FIRESTORE_BASE}/candidates?key=${firebaseConfig.apiKey}`;
       const response = await fetch(url);
+      if (response.status === 429) {
+        handleFirestoreRateLimit("candidates");
+        return;
+      }
       if (!response.ok) return;
       const data = await response.json();
       if (data.documents && data.documents.length > 0) {
         const parsed = data.documents.map(fromFirestoreDocument).filter(Boolean);
         onUpdate(parsed);
+      } else {
+        onUpdate([]);
       }
     } catch (e) {
       console.warn("[Firestore REST] Polling candidates:", e.message);
@@ -177,15 +223,71 @@ export function subscribeToAllCandidates(onUpdate) {
   };
 
   fetchCandidates();
-  const interval = setInterval(fetchCandidates, 15000); // 15s polling
+  const interval = setInterval(fetchCandidates, 60000); // 60s quota-friendly polling
   return () => clearInterval(interval);
+}
+
+/**
+ * Delete all candidate records from Firestore
+ */
+export async function clearAllCandidatesFromFirestore() {
+  if (!isFirebaseConfigured || isFirestoreRateLimited()) return false;
+  try {
+    const url = `${FIRESTORE_BASE}/candidates?key=${firebaseConfig.apiKey}`;
+    const response = await fetch(url);
+    if (!response.ok) return false;
+    const data = await response.json();
+    if (data.documents && data.documents.length > 0) {
+      await Promise.all(
+        data.documents.map(async (doc) => {
+          const parts = doc.name.split("/");
+          const docId = parts[parts.length - 1];
+          const delUrl = `${FIRESTORE_BASE}/candidates/${docId}?key=${firebaseConfig.apiKey}`;
+          await fetch(delUrl, { method: "DELETE" }).catch(() => {});
+        })
+      );
+    }
+    console.log("[Firestore REST] All candidate documents purged from Firestore.");
+    return true;
+  } catch (error) {
+    console.error("[Firestore REST] Error clearing candidates:", error);
+    return false;
+  }
+}
+
+/**
+ * Delete all employer records from Firestore
+ */
+export async function clearAllEmployersFromFirestore() {
+  if (!isFirebaseConfigured || isFirestoreRateLimited()) return false;
+  try {
+    const url = `${FIRESTORE_BASE}/employers?key=${firebaseConfig.apiKey}`;
+    const response = await fetch(url);
+    if (!response.ok) return false;
+    const data = await response.json();
+    if (data.documents && data.documents.length > 0) {
+      await Promise.all(
+        data.documents.map(async (doc) => {
+          const parts = doc.name.split("/");
+          const docId = parts[parts.length - 1];
+          const delUrl = `${FIRESTORE_BASE}/employers/${docId}?key=${firebaseConfig.apiKey}`;
+          await fetch(delUrl, { method: "DELETE" }).catch(() => {});
+        })
+      );
+    }
+    console.log("[Firestore REST] All employer documents purged from Firestore.");
+    return true;
+  } catch (error) {
+    console.error("[Firestore REST] Error clearing employers:", error);
+    return false;
+  }
 }
 
 /**
  * Save Audit Log to Firestore
  */
 export async function logAuditToFirestore(auditEntry) {
-  if (!isFirebaseConfigured) return false;
+  if (!isFirebaseConfigured || isFirestoreRateLimited()) return false;
   try {
     const url = `${FIRESTORE_BASE}/audit_logs?key=${firebaseConfig.apiKey}`;
     const response = await fetch(url, {
@@ -198,6 +300,10 @@ export async function logAuditToFirestore(auditEntry) {
         }),
       }),
     });
+    if (response.status === 429) {
+      handleFirestoreRateLimit("audit_logs");
+      return false;
+    }
     return response.ok;
   } catch (error) {
     console.error("[Firestore REST] Error saving audit log:", error);
@@ -212,9 +318,14 @@ export function subscribeToAuditLogs(onUpdate) {
   if (!isFirebaseConfigured) return () => {};
 
   const fetchLogs = async () => {
+    if (isFirestoreRateLimited()) return;
     try {
       const url = `${FIRESTORE_BASE}/audit_logs?key=${firebaseConfig.apiKey}`;
       const response = await fetch(url);
+      if (response.status === 429) {
+        handleFirestoreRateLimit("audit_logs");
+        return;
+      }
       if (!response.ok) return;
       const data = await response.json();
       if (data.documents && data.documents.length > 0) {
@@ -227,7 +338,7 @@ export function subscribeToAuditLogs(onUpdate) {
   };
 
   fetchLogs();
-  const interval = setInterval(fetchLogs, 15000);
+  const interval = setInterval(fetchLogs, 60000); // 60s quota-friendly polling
   return () => clearInterval(interval);
 }
 
@@ -235,7 +346,7 @@ export function subscribeToAuditLogs(onUpdate) {
  * Save Job Vacancy to Firestore
  */
 export async function saveJobToFirestore(jobData) {
-  if (!isFirebaseConfigured) return false;
+  if (!isFirebaseConfigured || isFirestoreRateLimited()) return false;
   try {
     const jobId = jobData.id || "job-" + Date.now();
     const url = `${FIRESTORE_BASE}/jobs/${jobId}?key=${firebaseConfig.apiKey}`;
@@ -246,6 +357,10 @@ export async function saveJobToFirestore(jobData) {
         fields: toFirestoreFields(jobData),
       }),
     });
+    if (response.status === 429) {
+      handleFirestoreRateLimit("jobs");
+      return false;
+    }
     return response.ok;
   } catch (error) {
     return false;
@@ -256,7 +371,7 @@ export async function saveJobToFirestore(jobData) {
  * Save Employer Profile to Firestore
  */
 export async function saveEmployerToFirestore(employerId, employerData) {
-  if (!isFirebaseConfigured || !employerId) return false;
+  if (!isFirebaseConfigured || !employerId || isFirestoreRateLimited()) return false;
   try {
     const url = `${FIRESTORE_BASE}/employers/${employerId}?key=${firebaseConfig.apiKey}`;
     const payload = {
@@ -272,13 +387,22 @@ export async function saveEmployerToFirestore(employerId, employerData) {
       body: JSON.stringify(payload),
     });
 
+    if (response.status === 429) {
+      handleFirestoreRateLimit("employers");
+      return false;
+    }
+
     if (!response.ok) {
       const postUrl = `${FIRESTORE_BASE}/employers?documentId=${employerId}&key=${firebaseConfig.apiKey}`;
-      await fetch(postUrl, {
+      const postRes = await fetch(postUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (postRes.status === 429) {
+        handleFirestoreRateLimit("employers");
+        return false;
+      }
     }
 
     console.log("[Firestore REST] Stored employer in Firestore collection 'employers':", employerId);
@@ -293,7 +417,7 @@ export async function saveEmployerToFirestore(employerId, employerData) {
  * Save Live Chat Message to Firestore collection 'live_chats'
  */
 export async function saveLiveChatMessageToFirestore(msgData) {
-  if (!isFirebaseConfigured || !msgData) return false;
+  if (!isFirebaseConfigured || !msgData || isFirestoreRateLimited()) return false;
   try {
     const msgId = msgData.id || "msg-" + Date.now();
     const url = `${FIRESTORE_BASE}/live_chats/${msgId}?key=${firebaseConfig.apiKey}`;
@@ -310,13 +434,22 @@ export async function saveLiveChatMessageToFirestore(msgData) {
       body: JSON.stringify(payload),
     });
 
+    if (response.status === 429) {
+      handleFirestoreRateLimit("live_chats");
+      return false;
+    }
+
     if (!response.ok) {
       const postUrl = `${FIRESTORE_BASE}/live_chats?documentId=${msgId}&key=${firebaseConfig.apiKey}`;
-      await fetch(postUrl, {
+      const postRes = await fetch(postUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (postRes.status === 429) {
+        handleFirestoreRateLimit("live_chats");
+        return false;
+      }
     }
     return true;
   } catch (error) {
@@ -332,9 +465,14 @@ export function subscribeToLiveChatMessages(onUpdate) {
   if (!isFirebaseConfigured) return () => {};
 
   const fetchChats = async () => {
+    if (isFirestoreRateLimited()) return;
     try {
       const url = `${FIRESTORE_BASE}/live_chats?key=${firebaseConfig.apiKey}`;
       const response = await fetch(url);
+      if (response.status === 429) {
+        handleFirestoreRateLimit("live_chats");
+        return;
+      }
       if (!response.ok) return;
       const data = await response.json();
       if (data.documents && data.documents.length > 0) {
@@ -342,6 +480,8 @@ export function subscribeToLiveChatMessages(onUpdate) {
         // Sort chronologically
         parsed.sort((a, b) => new Date(a.timestamp || 0) - new Date(b.timestamp || 0));
         onUpdate(parsed);
+      } else {
+        onUpdate([]);
       }
     } catch (e) {
       console.warn("[Firestore REST] Polling live chats:", e.message);
@@ -349,8 +489,36 @@ export function subscribeToLiveChatMessages(onUpdate) {
   };
 
   fetchChats();
-  const interval = setInterval(fetchChats, 4000); // 4-second fast polling for responsive live chat
+  const interval = setInterval(fetchChats, 15000); // 15-second polling
   return () => clearInterval(interval);
+}
+
+/**
+ * Delete all live chat messages from Firestore
+ */
+export async function clearAllLiveChatsFromFirestore() {
+  if (!isFirebaseConfigured || isFirestoreRateLimited()) return false;
+  try {
+    const url = `${FIRESTORE_BASE}/live_chats?key=${firebaseConfig.apiKey}`;
+    const response = await fetch(url);
+    if (!response.ok) return false;
+    const data = await response.json();
+    if (data.documents && data.documents.length > 0) {
+      await Promise.all(
+        data.documents.map(async (doc) => {
+          const parts = doc.name.split("/");
+          const docId = parts[parts.length - 1];
+          const delUrl = `${FIRESTORE_BASE}/live_chats/${docId}?key=${firebaseConfig.apiKey}`;
+          await fetch(delUrl, { method: "DELETE" }).catch(() => {});
+        })
+      );
+    }
+    console.log("[Firestore REST] All live chat messages purged from Firestore.");
+    return true;
+  } catch (error) {
+    console.error("[Firestore REST] Error clearing live chats:", error);
+    return false;
+  }
 }
 
 /**
@@ -360,9 +528,14 @@ export function subscribeToJobs(onUpdate) {
   if (!isFirebaseConfigured) return () => {};
 
   const fetchJobs = async () => {
+    if (isFirestoreRateLimited()) return;
     try {
       const url = `${FIRESTORE_BASE}/jobs?key=${firebaseConfig.apiKey}`;
       const response = await fetch(url);
+      if (response.status === 429) {
+        handleFirestoreRateLimit("jobs");
+        return;
+      }
       if (!response.ok) return;
       const data = await response.json();
       if (data.documents && data.documents.length > 0) {
@@ -375,6 +548,6 @@ export function subscribeToJobs(onUpdate) {
   };
 
   fetchJobs();
-  const interval = setInterval(fetchJobs, 20000);
+  const interval = setInterval(fetchJobs, 60000);
   return () => clearInterval(interval);
 }

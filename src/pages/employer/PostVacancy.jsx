@@ -60,7 +60,7 @@ export default function PostVacancy() {
     title: "",
     field: PROFESSIONAL_FIELDS[0]?.name || "Nursing & Midwifery",
     profession: "",
-    country: employerUser.country || "United Kingdom",
+    country: employerUser?.country || "United Kingdom",
     city: "",
     salary: "",
     salaryPeriod: "per year",
@@ -108,9 +108,9 @@ export default function PostVacancy() {
   const handleSubmit = () => {
     const jobPayload = {
       ...formData,
-      employer: employerUser.companyName,
-      employerEmail: employerUser.email,
-      employerCountry: employerUser.country,
+      employer: employerUser?.companyName || "Organization",
+      employerEmail: employerUser?.email || "",
+      employerCountry: employerUser?.country || "United Kingdom",
       sponsorship: {
         offered: formData.offersSponsorshipForInternational,
         status: formData.sponsorshipStatus,
@@ -198,6 +198,34 @@ export default function PostVacancy() {
     { n: 4, label: "Preview & Publish" },
   ];
 
+  if (!employerUser) {
+    return (
+      <div style={{ backgroundColor: "var(--slate-100)", minHeight: "calc(100vh - 120px)", padding: "5rem 0" }}>
+        <div className="container" style={{ maxWidth: "600px", textAlign: "center" }}>
+          <div className="card" style={{ padding: "3rem" }}>
+            <div style={{ width: "64px", height: "64px", borderRadius: "50%", background: "rgba(10, 22, 40, 0.08)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1.5rem auto" }}>
+              <Icon name="briefcase" size={32} color="var(--navy-900)" />
+            </div>
+            <h2 style={{ fontSize: "1.75rem", fontWeight: 800, color: "var(--navy-950)", marginBottom: "0.75rem" }}>
+              Post Vacancy
+            </h2>
+            <p style={{ color: "var(--slate-600)", fontSize: "0.9375rem", lineHeight: 1.6, marginBottom: "2rem" }}>
+              An authorized employer profile is required to publish international job vacancies and Certificate of Sponsorship opportunities.
+            </p>
+            <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
+              <Link to="/employer/login" className="btn btn-gold">
+                Employer Sign In
+              </Link>
+              <Link to="/employer/register" className="btn btn-navy">
+                Register Organization
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ backgroundColor: "var(--slate-100)", minHeight: "calc(100vh - 120px)", padding: "3.5rem 0" }}>
       <div className="container container-narrow">
@@ -211,7 +239,7 @@ export default function PostVacancy() {
             Post International Vacancy with Sponsorship
           </h1>
           <p style={{ color: "var(--slate-600)", fontSize: "0.9375rem", margin: "0.35rem 0 0 0" }}>
-            Publishing for: <strong>{employerUser.companyName}</strong> · {employerUser.country}
+            Publishing for: <strong>{employerUser?.companyName || "Organization"}</strong> · {employerUser?.country || "International"}
           </p>
         </div>
 
@@ -728,7 +756,7 @@ export default function PostVacancy() {
                     {formData.title || "Role Title"}
                   </h2>
                   <p style={{ color: "var(--slate-600)", fontSize: "0.9375rem", margin: 0 }}>
-                    {employerUser.companyName} · {formData.city}, {formData.country}
+                    {employerUser?.companyName || "Organization"} · {formData.city}, {formData.country}
                   </p>
                 </div>
                 <div style={{ textAlign: "right" }}>

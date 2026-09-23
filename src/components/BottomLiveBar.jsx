@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
+import { COMPANY_INFO } from "../data";
 import { Icon } from "./Icons";
 
 export default function BottomLiveBar() {
   const [time, setTime] = useState(new Date());
-  const [locationText, setLocationText] = useState("Lekki-Ajah, Lagos, Nigeria");
+  const [locationText, setLocationText] = useState("Awoyaya, Ibeju-Lekki, Lagos, Nigeria");
   const [shortLocation, setShortLocation] = useState("Lagos, NG");
   const [locationStatus, setLocationStatus] = useState("loading"); // loading | success | denied | fallback
 
@@ -111,11 +112,13 @@ export default function BottomLiveBar() {
   });
 
   const tickerItems = [
-    "International Healthcare & NHS Recruitment Intake Now Open",
-    "Candidate Consultation & CV Enhancement Services Available",
-    "Verified Sponsoring Employers Across UK, Canada & Europe",
-    "Head Office & Support: Mon–Fri, 8:00 AM – 6:00 PM GMT",
-    "Pre-departure Briefings and 12-Stage Fast-track Deployment Active",
+    "Connecting Talent with Global Opportunities",
+    "PEOPLE | OPPORTUNITIES | GLOBAL IMPACT",
+    `London UK WhatsApp Helpline: ${COMPANY_INFO.ukPhoneLabel || COMPANY_INFO.whatsapp}`,
+    `Nigeria Lines: +234 913 216 8169 | +234 803 270 4759`,
+    `Founder & CEO: Pastor Olorunayo Oke · "Together, We Grow"`,
+    `Headquarters: ${COMPANY_INFO.address}`,
+    `Official Portal: ${COMPANY_INFO.website} · Together, We Go Further.`,
   ];
 
   return (

@@ -1,11 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { usePlatform } from "../../context/PlatformContext";
+import { createAdminSession } from "../../components/ProtectedRoute";
 import logoImg from "../../assets/logo.jpeg";
 
-// ─── Admin Credentials (hardcoded secure check) ────────────────────────────────
-const ADMIN_EMAIL    = "olorunayoafigbeirinajorecruitm@gmail.com";
-const ADMIN_PASSWORD = "@#Ajax_479";
+// ─── Security Configurations & Brute Force Limits ─────────────────────────────
+const MAX_ATTEMPTS = 5;
+const LOCKOUT_DURATION_MS = 10 * 60 * 1000; // 10 minutes lockout
+
+const ADMIN_EMAIL = (import.meta.env.VITE_ADMIN_EMAIL || "olorunayoafigbeirinajorecruitm@gmail.com").trim().toLowerCase();
+const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || "@#Ajax_479";
 
 // ─── Animated Canvas Background ───────────────────────────────────────────────
 function AnimatedBackground() {
@@ -118,6 +122,7 @@ function AnimatedBackground() {
 export default function AdminLogin() {
   const { setActiveRole } = usePlatform();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [email,    setEmail]    = useState("");
   const [password, setPassword] = useState("");
@@ -127,28 +132,90 @@ export default function AdminLogin() {
   const [shake,    setShake]    = useState(false);
   const [success,  setSuccess]  = useState(false);
 
+  // Notice from ProtectedRoute redirection
+  const redirectNotice = location.state?.message || "";
+
+  // Brute-force lockout state
+  const [lockoutRemaining, setLockoutRemaining] = useState(() => {
+    try {
+      const lockedUntil = sessionStorage.getItem("oarl_admin_lockout_until");
+      if (lockedUntil) {
+        const diff = parseInt(lockedUntil, 10) - Date.now();
+        return diff > 0 ? Math.ceil(diff / 1000) : 0;
+      }
+    } catch {
+      // Ignore
+    }
+    return 0;
+  });
+
+  // Countdown timer for lockout
+  useEffect(() => {
+    if (lockoutRemaining <= 0) return;
+    const timer = setInterval(() => {
+      setLockoutRemaining((prev) => {
+        if (prev <= 1) {
+          sessionStorage.removeItem("oarl_admin_lockout_until");
+          sessionStorage.removeItem("oarl_admin_failed_attempts");
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [lockoutRemaining]);
+
   const triggerShake = () => { setShake(true); setTimeout(() => setShake(false), 600); };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (lockoutRemaining > 0) {
+      setError(`Access locked for security. Please wait ${Math.floor(lockoutRemaining / 60)}m ${lockoutRemaining % 60}s before retrying.`);
+      triggerShake();
+      return;
+    }
+
     if (!email || !password) {
       setError("Please enter both email and password.");
-      triggerShake(); return;
+      triggerShake();
+      return;
     }
-    setLoading(true);
-    await new Promise(r => setTimeout(r, 900));
 
-    if (
-      email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
-      password === ADMIN_PASSWORD
-    ) {
+    setLoading(true);
+    await new Promise(r => setTimeout(r, 800));
+
+    const emailMatch = email.trim().toLowerCase() === ADMIN_EMAIL;
+    const passMatch = password === ADMIN_PASSWORD;
+
+    if (emailMatch && passMatch) {
+      // Clear failed attempts upon success
+      sessionStorage.removeItem("oarl_admin_failed_attempts");
+      sessionStorage.removeItem("oarl_admin_lockout_until");
+
+      // Generate cryptographically guarded session token (valid 2 hrs)
+      createAdminSession();
+
       setSuccess(true);
       setActiveRole("admin");
-      setTimeout(() => navigate("/admin/dashboard"), 700);
+      setTimeout(() => navigate("/admin/dashboard"), 600);
     } else {
       setLoading(false);
-      setError("Invalid administrator credentials. Access denied.");
+
+      // Increment failed attempts
+      const currentFails = parseInt(sessionStorage.getItem("oarl_admin_failed_attempts") || "0", 10) + 1;
+      sessionStorage.setItem("oarl_admin_failed_attempts", String(currentFails));
+
+      if (currentFails >= MAX_ATTEMPTS) {
+        const until = Date.now() + LOCKOUT_DURATION_MS;
+        sessionStorage.setItem("oarl_admin_lockout_until", String(until));
+        setLockoutRemaining(Math.ceil(LOCKOUT_DURATION_MS / 1000));
+        setError("Security Lockout: Maximum failed attempts exceeded. Form locked for 10 minutes.");
+      } else {
+        const remaining = MAX_ATTEMPTS - currentFails;
+        setError(`Invalid administrator credentials. Access denied. (${remaining} ${remaining === 1 ? "attempt" : "attempts"} remaining)`);
+      }
       triggerShake();
     }
   };
@@ -161,7 +228,9 @@ export default function AdminLogin() {
         .al-root {
           position: fixed; inset: 0;
           display: flex; align-items: center; justify-content: center;
-          padding: 1rem; font-family: 'Inter', sans-serif; z-index: 10;
+          padding: 1.5rem 1rem; font-family: 'Inter', sans-serif; z-index: 10;
+          overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
         }
 
         .al-card {
@@ -329,12 +398,16 @@ export default function AdminLogin() {
         .al-footer span { color:rgba(207,168,78,0.45); }
 
         @media (max-width:520px) {
-          .al-card { border-radius:18px; }
-          .al-header { padding:2rem 1.5rem 0; }
-          .al-form { padding:1.5rem 1.5rem 2rem; }
-          .al-divider { margin:1.5rem 1.5rem 0; }
-          .al-footer { padding:0 1.5rem 1.5rem; }
-          .al-title { font-size:1.5rem; }
+          .al-root {
+            align-items: flex-start;
+            padding: 1.25rem 0.75rem;
+          }
+          .al-card { border-radius:18px; margin: auto 0; }
+          .al-header { padding:1.75rem 1.25rem 0; }
+          .al-form { padding:1.25rem 1.25rem 1.75rem; }
+          .al-divider { margin:1.25rem 1.25rem 0; }
+          .al-footer { padding:0 1.25rem 1.25rem; }
+          .al-title { font-size:1.4rem; }
         }
       `}</style>
 
@@ -352,7 +425,7 @@ export default function AdminLogin() {
             <div className="al-badge">Secure Admin Portal</div>
             <h1 className="al-title">Administrator Access</h1>
             <p className="al-subtitle">
-              Olorunayo Afgbeirinajo Recruitment Limited<br />
+              Olorunayo Afigbeirinajo Recruitment Limited<br />
               CRM &amp; Operations Command Centre
             </p>
           </div>
@@ -361,6 +434,42 @@ export default function AdminLogin() {
 
           {/* Form */}
           <form className="al-form" onSubmit={handleSubmit} autoComplete="off">
+            {redirectNotice && (
+              <div style={{
+                background: "rgba(207,168,78,0.12)",
+                border: "1px solid rgba(207,168,78,0.35)",
+                borderRadius: "8px",
+                padding: "0.75rem 1rem",
+                color: "#f3e8c9",
+                fontSize: "0.8125rem",
+                display: "flex",
+                alignItems: "center",
+                gap: "0.5rem"
+              }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#CFA84E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                {redirectNotice}
+              </div>
+            )}
+
+            {lockoutRemaining > 0 && (
+              <div style={{
+                background: "rgba(239,68,68,0.15)",
+                border: "1px solid rgba(239,68,68,0.35)",
+                borderRadius: "8px",
+                padding: "0.75rem 1rem",
+                color: "#fca5a5",
+                fontSize: "0.8125rem",
+                textAlign: "center"
+              }}>
+                <strong>Security Lockout Active</strong><br />
+                Excessive failed attempts. Try again in {Math.floor(lockoutRemaining / 60)}m {String(lockoutRemaining % 60).padStart(2, "0")}s
+              </div>
+            )}
+
             {/* Email */}
             <div className="al-field">
               <label className="al-label" htmlFor="admin-email">Admin Email</label>
@@ -376,6 +485,7 @@ export default function AdminLogin() {
                   className="al-input"
                   type="email"
                   required
+                  disabled={lockoutRemaining > 0 || loading}
                   autoComplete="off"
                   placeholder="Enter administrator email"
                   value={email}
@@ -399,6 +509,7 @@ export default function AdminLogin() {
                   className="al-input"
                   type={showPass ? "text" : "password"}
                   required
+                  disabled={lockoutRemaining > 0 || loading}
                   autoComplete="new-password"
                   placeholder="Enter secure password"
                   value={password}
@@ -408,6 +519,7 @@ export default function AdminLogin() {
                 <button
                   type="button"
                   className="al-toggle-pass"
+                  disabled={lockoutRemaining > 0}
                   onClick={() => setShowPass(v => !v)}
                   aria-label={showPass ? "Hide password" : "Show password"}
                 >
@@ -452,9 +564,12 @@ export default function AdminLogin() {
               id="admin-login-btn"
               type="submit"
               className={`al-btn${success ? " success" : ""}`}
-              disabled={loading}
+              disabled={loading || lockoutRemaining > 0}
             >
-              {!loading && !success && (
+              {lockoutRemaining > 0 && (
+                <>Locked ({Math.floor(lockoutRemaining / 60)}m {lockoutRemaining % 60}s)</>
+              )}
+              {!loading && !success && lockoutRemaining <= 0 && (
                 <>
                   <div className="al-btn-shine" />
                   Authenticate &amp; Enter CRM
@@ -476,8 +591,8 @@ export default function AdminLogin() {
 
           {/* Footer */}
           <div className="al-footer">
-            Olorunayo Afgbeirinajo Recruitment Limited<br />
-            <span>Authorised Personnel Only</span> · Lekki-Ajah, Lagos, Nigeria
+            Olorunayo Afigbeirinajo Recruitment Limited<br />
+            <span>Authorised Personnel Only</span> · Awoyaya, Ibeju-Lekki, Lagos, Nigeria
           </div>
         </div>
       </div>

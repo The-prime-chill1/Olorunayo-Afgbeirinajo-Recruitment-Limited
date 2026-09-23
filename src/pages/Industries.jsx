@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { PROFESSIONAL_FIELDS } from "../data";
+import { PROFESSIONAL_FIELDS, FLYER_INDUSTRIES } from "../data";
 import { Icon } from "../components/Icons";
 
 export default function Industries() {
@@ -77,6 +77,77 @@ export default function Industries() {
                   <Icon name="x" size={16} />
                 </button>
               )}
+            </div>
+          </div>
+
+          {/* 6 Featured Flyer Sectors Banner */}
+          <div style={{ marginTop: "3rem" }}>
+            <div style={{
+              fontSize: "0.8125rem",
+              fontWeight: 800,
+              color: "#F3C644",
+              letterSpacing: "0.1em",
+              textTransform: "uppercase",
+              marginBottom: "1rem",
+              display: "flex",
+              alignItems: "center",
+              gap: "0.4rem",
+            }}>
+              <Icon name="award" size={16} /> Featured High-Demand Global Sectors
+            </div>
+
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+              gap: "1rem",
+            }}>
+              {FLYER_INDUSTRIES.map((ind) => (
+                <div
+                  key={ind.name}
+                  onClick={() => setSearchTerm(ind.name.split(" ")[0])}
+                  style={{
+                    background: "rgba(255, 255, 255, 0.06)",
+                    border: "1px solid rgba(212, 175, 55, 0.3)",
+                    borderRadius: "14px",
+                    padding: "1.25rem",
+                    cursor: "pointer",
+                    transition: "all 0.2s ease",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = "translateY(-3px)";
+                    e.currentTarget.style.borderColor = "#F3C644";
+                    e.currentTarget.style.background = "rgba(212, 175, 55, 0.15)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = "translateY(0)";
+                    e.currentTarget.style.borderColor = "rgba(212, 175, 55, 0.3)";
+                    e.currentTarget.style.background = "rgba(255, 255, 255, 0.06)";
+                  }}
+                >
+                  <div style={{
+                    width: "38px",
+                    height: "38px",
+                    borderRadius: "10px",
+                    background: `${ind.color}25`,
+                    color: ind.color,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginBottom: "0.75rem",
+                  }}>
+                    <Icon name={ind.icon} size={20} />
+                  </div>
+                  <h4 style={{ color: "#ffffff", fontSize: "0.9375rem", fontWeight: 700, margin: "0 0 0.35rem 0" }}>
+                    {ind.name}
+                  </h4>
+                  <div style={{ color: "#94a3b8", fontSize: "0.78125rem", lineHeight: 1.4 }}>
+                    {ind.roles}
+                  </div>
+                  <div style={{ fontSize: "0.6875rem", fontWeight: 700, color: "#F3C644", marginTop: "0.6rem" }}>
+                    ● {ind.demand}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

@@ -61,6 +61,18 @@ export default function CandidateRegister() {
       setErrorMsg("Please fill in all required fields.");
       return;
     }
+    if (account.password.length < 8) {
+      setErrorMsg("Password must be at least 8 characters long.");
+      return;
+    }
+    if (!/[A-Z]/.test(account.password)) {
+      setErrorMsg("Password must contain at least one uppercase letter (A-Z).");
+      return;
+    }
+    if (!/[0-9]/.test(account.password)) {
+      setErrorMsg("Password must contain at least one number (0-9).");
+      return;
+    }
     if (account.password !== account.confirmPassword) {
       setErrorMsg("Passwords do not match.");
       return;

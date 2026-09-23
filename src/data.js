@@ -1,26 +1,61 @@
 // Company Profile & Comprehensive Master Data
 export const COMPANY_INFO = {
-  name: "Olorunayo Afgbeirinajo Recruitment Limited",
+  name: "Olorunayo Afigbeirinajo Recruitment Limited",
   shortName: "OARL Global Recruitment",
-  positioning: "Connecting Qualified Professionals with Global Opportunities",
-  altPositioning: "Your Trusted Partner in Global Recruitment",
+  headline: "Global Recruitment Solutions",
+  tagline: "Connecting Talent with Global Opportunities",
+  slogan: "PEOPLE | OPPORTUNITIES | GLOBAL IMPACT",
+  motto: "Together, We Go Further.",
+  secondaryMotto: "Together, We Grow",
+  subheadline: "We connect skilled and qualified professionals with reputable employers worldwide, delivering reliable, ethical and professional recruitment solutions that build a stronger workforce and a better future.",
+  callout: "LET'S CONNECT TODAY FOR A BRIGHTER TOMORROW",
+  positioning: "Connecting Talent with Global Opportunities",
+  altPositioning: "Your Trusted Global Recruitment Partner",
   founder: {
     name: "Pastor Olorunayo Oke",
     role: "Founder & CEO",
-    bio: "Pastor Olorunayo Oke leads Olorunayo Afgbeirinajo Recruitment Limited with a principled commitment to ethical international recruitment, transparency, and empowering competent African and global professionals with verified international career opportunities.",
+    title: "Founder and Chief Executive Officer",
+    signoff: "Together, We Grow",
+    photo: "/ceo-portrait.png",
+    salutation: "Welcome to Olorunayo Afigbeirinajo Recruitment Limited.",
+    messageLead: "I am Pastor Olorunayo Oke, the Founder and Chief Executive Officer of Olorunayo Afigbeirinajo Recruitment Limited. I am honoured to welcome you to our company profile.",
+    bio: "Our vision is simple yet powerful — to connect people with life-changing opportunities and to build brighter futures through ethical, transparent, and professional recruitment services. We believe that every individual has a God-given purpose, and when the right opportunity meets the right person, lives, families, and communities are transformed.",
+    messageFull: [
+      "Welcome to Olorunayo Afigbeirinajo Recruitment Limited.",
+      "I am Pastor Olorunayo Oke, the Founder and Chief Executive Officer of Olorunayo Afigbeirinajo Recruitment Limited. I am honoured to welcome you to our company profile.",
+      "Our vision is simple yet powerful — to connect people with life-changing opportunities and to build brighter futures through ethical, transparent, and professional recruitment services. We believe that every individual has a God-given purpose, and when the right opportunity meets the right person, lives, families, and communities are transformed.",
+      "At Olorunayo Afigbeirinajo Recruitment Limited, we are committed to providing international recruitment solutions that are compassionate, reliable, and people-centred. We work with reputable employers worldwide in healthcare, construction, hospitality, engineering, and other key industries to create meaningful employment opportunities for skilled and dedicated professionals.",
+      "Our approach goes beyond recruitment — we provide end-to-end support, from candidate sourcing, training, documentation, and visa assistance to relocation support. We are passionate about professional development, and we take pride in seeing our candidates flourish in their new environments, contributing positively to global economies.",
+      "Integrity, excellence, transparency, and compassion are the core values that guide our work. We are not just a recruitment agency; we are a bridge of opportunities, a pathway to global careers, and a partner in your success journey.",
+      "Thank you for trusting Olorunayo Afigbeirinajo Recruitment Limited. Together, we will continue to create opportunities, transform lives, and build a brighter tomorrow.",
+    ],
   },
-  vision: "To become Africa's most trusted international recruitment and workforce solutions company.",
-  mission: "To connect global employers with competent professionals through ethical recruitment, innovation and excellence.",
+  vision: "To connect people with life-changing opportunities and build brighter futures through ethical, transparent, and professional recruitment services.",
+  mission: "To provide international recruitment solutions that are compassionate, reliable, and people-centred, connecting reputable global employers with skilled professionals.",
   consultationFee: 300,
   currency: "GBP (£)",
   supportEmail: "olorunayoafigbeirinajorecruitm@gmail.com",
   admissionsEmail: "olorunayoafigbeirinajorecruitm@gmail.com",
   legalEmail: "olorunayoafigbeirinajorecruitm@gmail.com",
-  phone: "+234 803 270 4759",
-  whatsapp: "+234 913 216 8169",
-  phoneAlt: "+234 913 216 8169",
-  address: "Lafiaji Community, Orchid Hotel Road, 2nd Toll Gate, Lekki-Ajah, Lagos, Nigeria",
-  shortAddress: "Lekki-Ajah, Lagos, Nigeria",
+  phone: "+44 7472 196526",
+  ukPhone: "+44 7472 196526",
+  ukPhoneLabel: "+44 7472 196526 (London - UK)",
+  whatsapp: "+44 7472 196526",
+  whatsappLink: "https://wa.me/message/5HARTC2JVPUUO1?src=qr",
+  whatsappDirect: "https://wa.me/447472196526",
+  whatsappQr: "/whatsapp-qr.jpg",
+  flyerImage: "/official-flyer.jpg",
+  brochureImage: "/official-brochure.png",
+  ceoMessageImage: "/ceo-message-page.png",
+  brandHubImage: "/brand-hub-page.png",
+  website: "www.olorunayorecruitment.org",
+  websiteUrl: "https://www.olorunayorecruitment.org",
+  nigeriaPhone: "+234 913 216 8169",
+  nigeriaPhoneAlt: "+234 803 270 4759",
+  nigeriaPhones: ["+234 913 216 8169", "+234 803 270 4759"],
+  phoneAlt: "+234 803 270 4759",
+  address: "Suite G14, Yomade Shopping Complex, Awoyaya, Ibeju-Lekki, Lagos, Nigeria.",
+  shortAddress: "Awoyaya, Ibeju-Lekki, Lagos & London, UK",
   socials: {
     youtube: {
       platform: "YouTube",
@@ -40,7 +75,7 @@ export const COMPANY_INFO = {
     },
     facebook: {
       platform: "Facebook",
-      handle: "@olorunayorecruitment",
+      handle: "Olorunayo Afigbeirinajo Recruitment Limited",
       url: "https://www.facebook.com/olorunayorecruitment",
       icon: "facebook",
       color: "#1877f2",
@@ -55,9 +90,9 @@ export const COMPANY_INFO = {
       bgHover: "rgba(225, 48, 108, 0.15)",
     },
     x: {
-      platform: "X",
-      handle: "@olorunayorecruitment",
-      url: "https://x.com/olorunayorecruitment",
+      platform: "LinkedIn / X",
+      handle: "Olorunayo Afigbeirinajo Recruitment Limited",
+      url: "https://www.linkedin.com/company/olorunayorecruitment",
       icon: "xTwitter",
       color: "#ffffff",
       bgHover: "rgba(255, 255, 255, 0.15)",
@@ -66,7 +101,7 @@ export const COMPANY_INFO = {
   bankDetails: {
     ukAccount: {
       bankName: "Barclays Bank UK / Global Commercial",
-      accountName: "Olorunayo Afgbeirinajo Recruitment Limited",
+      accountName: "Olorunayo Afigbeirinajo Recruitment Limited",
       accountNumber: "83920194",
       sortCode: "20-45-18",
       iban: "GB29BARC20451883920194",
@@ -85,6 +120,193 @@ export const COMPANY_INFO = {
 
 export const SOCIAL_LINKS = Object.values(COMPANY_INFO.socials);
 
+export const BRAND_PILLARS = [
+  {
+    title: "PEOPLE",
+    subtitle: "Empowering Individuals",
+    desc: "Empowering individuals through compassionate, reliable, and people-centred international career pathways.",
+    icon: "users",
+    color: "#22c55e",
+  },
+  {
+    title: "OPPORTUNITIES",
+    subtitle: "Creating Global Access",
+    desc: "Connecting qualified professionals with life-changing opportunities across reputable worldwide employers.",
+    icon: "globe",
+    color: "#D4AF37",
+  },
+  {
+    title: "PARTNERSHIPS",
+    subtitle: "Building Lasting Relationships",
+    desc: "Building enduring, collaborative partnerships between ambitious talent and reputable global organizations.",
+    icon: "shieldCheck",
+    color: "#38bdf8",
+  },
+  {
+    title: "INTEGRITY",
+    subtitle: "Doing What is Right",
+    desc: "Guiding every placement with absolute honesty, transparent fees, ethical recruitment, and statutory compliance.",
+    icon: "award",
+    color: "#a855f7",
+  },
+  {
+    title: "INNOVATION",
+    subtitle: "Solutions for a Better Tomorrow",
+    desc: "Delivering end-to-end recruitment solutions, international documentation, and smooth cross-border relocation.",
+    icon: "star",
+    color: "#f59e0b",
+  },
+];
+
+export const FLYER_KEY_SERVICES = [
+  { name: "Candidate Sourcing & Screening", desc: "Rigorous talent discovery and competency evaluation against international requirements." },
+  { name: "CV Assessment & Shortlisting", desc: "Destination-specific formatting and strategic candidate enhancement for hiring managers." },
+  { name: "Interview Preparation & Coordination", desc: "Structured coaching sessions, mock scenarios, and direct employer interview scheduling." },
+  { name: "Overseas Employment Support", desc: "Authentic contract review, employer verification, and salary benchmarking guidance." },
+  { name: "Visa & Immigration Guidance", desc: "Step-by-step assistance with Certificate of Sponsorship (CoS), permit forms, and checklist." },
+  { name: "Onboarding & Documentation Support", desc: "Pre-departure briefings, embassy compliance checklists, and credential attestation." },
+  { name: "Ongoing Candidate Support", desc: "Continuous pastoral guidance and relocation check-ins following international arrival." },
+];
+
+export const FLYER_INDUSTRIES = [
+  {
+    name: "Healthcare & Medical",
+    icon: "heart",
+    roles: "Doctors, Specialist Nurses, Pharmacists, Clinical Technicians",
+    demand: "Critical Global Demand",
+    color: "#ef4444",
+  },
+  {
+    name: "Care Homes & Nursing",
+    icon: "home",
+    roles: "Registered Nurses, Senior Care Coordinators, Domiciliary Specialists",
+    demand: "High Volume Sponsoring",
+    color: "#10b981",
+  },
+  {
+    name: "Construction & Engineering",
+    icon: "briefcase",
+    roles: "Civil Engineers, Project Managers, Quantity Surveyors, Certified Trades",
+    demand: "Active Sponsorship",
+    color: "#f59e0b",
+  },
+  {
+    name: "Education & Training",
+    icon: "award",
+    roles: "Secondary Teachers, STEM Educators, University Lecturers, Instructors",
+    demand: "Year-Round Recruitment",
+    color: "#8b5cf6",
+  },
+  {
+    name: "IT & Digital Technology",
+    icon: "globe",
+    roles: "Software Engineers, Cloud Architects, Cybersecurity Analysts, Data Leads",
+    demand: "High Value Placements",
+    color: "#0ea5e9",
+  },
+  {
+    name: "Hospitality & Catering",
+    icon: "coffee",
+    roles: "Head Chefs, Pastry Specialists, Hotel Operations & Hospitality Staff",
+    demand: "Fast-Track Opportunities",
+    color: "#ec4899",
+  },
+];
+
+// Professional Recruitment Fee Schedule per Successful Candidate
+export const EMPLOYER_FEE_SCHEDULE = [
+  // Healthcare & Support Staff
+  { position: "Healthcare Assistant", fee: "£2,500", category: "Healthcare & Care Support", icon: "heart", description: "Vetted care practitioners, NVQ/QCF certified, OSCE & NHS/care home ready." },
+  { position: "Support Worker", fee: "£2,500", category: "Healthcare & Care Support", icon: "users", description: "Experienced learning disability and adult supported living care workers." },
+  { position: "Senior Care Assistant", fee: "£3,000", category: "Healthcare & Care Support", icon: "shieldCheck", description: "Care team leaders, medication administration certified, rota coordinators." },
+  { position: "Care Manager", fee: "£4,000", category: "Healthcare & Care Support", icon: "award", description: "Registered care home managers, CQC compliance leads, clinical directors." },
+  
+  // Nursing & Midwifery
+  { position: "Registered General Nurse", fee: "£4,000", category: "Nursing & Midwifery", icon: "activity", description: "NMC CBT & OSCE ready general staff nurses with verified hospital experience." },
+  { position: "Mental Health Nurse", fee: "£4,500", category: "Nursing & Midwifery", icon: "smile", description: "Specialized psychiatric and forensic mental health nursing practitioners." },
+  { position: "Senior Nurse / Specialist Nurse", fee: "£5,000", category: "Nursing & Midwifery", icon: "star", description: "ICU, theater, renal, pediatric and senior clinical charge nurses." },
+  { position: "Midwife", fee: "£4,500", category: "Nursing & Midwifery", icon: "heart", description: "Certified delivery, labor ward, and antenatal/postnatal midwifery specialists." },
+  
+  // Allied Health Professionals
+  { position: "Physiotherapist", fee: "£4,000", category: "Allied Health Professionals", icon: "zap", description: "HCPC registered musculoskeletal and neurological rehabilitation therapists." },
+  { position: "Occupational Therapist", fee: "£4,000", category: "Allied Health Professionals", icon: "checkCircle", description: "Functional assessment and clinical occupational therapy practitioners." },
+  { position: "Radiographer", fee: "£4,000", category: "Allied Health Professionals", icon: "cpu", description: "Diagnostic imaging, MRI, CT scan and ultrasound specialists." },
+  { position: "Pharmacist", fee: "£4,500", category: "Allied Health Professionals", icon: "fileText", description: "GPhC pathway pharmacists, hospital clinical and community pharmacy leaders." },
+  { position: "Medical Laboratory Scientist", fee: "£4,000", category: "Allied Health Professionals", icon: "search", description: "Biomedical, histology, hematology and microbiology diagnostics scientists." },
+
+  // Doctors & Medical Specialists
+  { position: "Junior Doctor / Medical Officer", fee: "£5,000", category: "Doctors & Specialists", icon: "activity", description: "GMC PLAB passed medical officers across emergency, internal and surgical wards." },
+  { position: "Registrar", fee: "£6,000", category: "Doctors & Specialists", icon: "award", description: "Specialist registrars with fellowship qualifications and clinical leadership." },
+  { position: "Consultant Doctor", fee: "£7,500", category: "Doctors & Specialists", icon: "star", description: "Board certified senior medical consultants, department heads, and attending physicians." },
+  { position: "Consultant Psychiatrist", fee: "£7,500", category: "Doctors & Specialists", icon: "smile", description: "Senior clinical psychiatrists, forensic and adolescent mental health consultants." },
+  { position: "Mental Health Specialist", fee: "£5,500", category: "Doctors & Specialists", icon: "users", description: "Clinical psychologists, psychotherapists and behavioral health clinicians." },
+  { position: "Social Worker", fee: "£3,500", category: "Social Care & Mental Health", icon: "shieldCheck", description: "Social Work England registered children and adult social care practitioners." },
+
+  // Education & Engineering
+  { position: "Teacher", fee: "£2,500", category: "Education & STEM", icon: "book", description: "QTS certified secondary, primary, STEM, mathematics and physics educators." },
+  { position: "Engineer", fee: "£3,500", category: "Engineering & Technical", icon: "tool", description: "Civil, structural, mechanical, electrical and project engineers." },
+  { position: "IT / Software Professional", fee: "£3,500", category: "Technology & IT", icon: "cpu", description: "Full-stack software engineers, cloud architects, cybersecurity and DevOps leads." },
+
+  // Business, Finance & Corporate
+  { position: "Accountant / Finance Professional", fee: "£3,000", category: "Finance & Corporate", icon: "briefcase", description: "ACCA/ACA qualified chartered accountants, financial controllers and audit leads." },
+  { position: "HR Professional", fee: "£3,000", category: "Finance & Corporate", icon: "users", description: "CIPD certified human resources business partners, talent acquisition heads." },
+
+  // Hospitality, Trades & Construction
+  { position: "Hospitality Staff", fee: "£1,500", category: "Hospitality & Trades", icon: "coffee", description: "Front of house, customer care, waitstaff and hospitality service staff." },
+  { position: "Chefs / Professional Cooks", fee: "£2,000", category: "Hospitality & Trades", icon: "coffee", description: "Head chefs, sous chefs, pastry specialists and commercial kitchen leads." },
+  { position: "Hotel Supervisors / Managers", fee: "£3,000", category: "Hospitality & Trades", icon: "building", description: "Banqueting, general hotel managers and guest experience operations directors." },
+  { position: "Skilled Trades / Technicians", fee: "£2,000–£3,000", category: "Hospitality & Trades", icon: "tool", description: "Certified electricians, plumbers, HVAC technicians and heavy plant mechanics." },
+  { position: "Construction Professionals", fee: "£2,500–£4,000", category: "Construction & Infrastructure", icon: "briefcase", description: "Site managers, quantity surveyors, civil supervisors and safety leads." },
+
+  // Senior Management & Executives
+  { position: "Senior Management / Executives", fee: "10–20% of first-year salary", category: "Executive Leadership", icon: "award", description: "C-suite directors, managing directors, vice presidents and executive chiefs." },
+];
+
+// Employer Requirements for International Staffing Sponsorship
+export const EMPLOYER_REQUIREMENTS = [
+  {
+    code: "REQ-01",
+    title: "Valid Sponsor Licence / Legal Hiring Authorization",
+    summary: "Active government immigration sponsorship licence or statutory eligibility to hire international professionals in your jurisdiction.",
+    details: "For UK employers, this includes an active Home Office Worker / Skilled Worker sponsor licence with an A-rating. For European, Canadian, or Middle Eastern employers, corresponding LMIA, work visa quota, or registered entity clearance is required.",
+    icon: "shieldCheck",
+  },
+  {
+    code: "REQ-02",
+    title: "Statutory Salary & National Minimum Wage Compliance",
+    summary: "Guaranteed minimum salary meeting government threshold guidelines and industry award standards.",
+    details: "All job offers must satisfy destination immigration salary thresholds (e.g. UK Skilled Worker salary threshold or NHS Agenda for Change bandings). Zero-hour contracts without baseline income guarantees are not permitted for international sponsorship.",
+    icon: "award",
+  },
+  {
+    code: "REQ-03",
+    title: "Defined Contractual Job Specification",
+    summary: "Clear written job description outlining core responsibilities, working hours, reporting line, and qualifications.",
+    details: "Employers must provide an authenticated job description specifying job title, standard weekly hours (typically 37.5 to 40 hours), workplace address, clinical or technical duties, and any mandatory regulatory registrations (e.g., NMC, HCPC, GMC, QTS).",
+    icon: "fileText",
+  },
+  {
+    code: "REQ-04",
+    title: "Certificate of Sponsorship (CoS) / Visa Sponsoring Commitment",
+    summary: "Issuance of legitimate employment sponsorship documentation upon candidate selection.",
+    details: "Upon completing hiring interviews and issuing a formal offer letter, the sponsoring employer must promptly allocate and issue the defined CoS or national visa sponsorship certificate. OARL coordinates and verifies candidate visa documentation.",
+    icon: "globe",
+  },
+  {
+    code: "REQ-05",
+    title: "Pastoral Care & Initial Onboarding Support",
+    summary: "Welcoming accommodation assistance and orientation protocol for arriving international personnel.",
+    details: "Employers agree to provide initial arrival coordination, such as temporary housing assistance (e.g. 2–4 weeks starter accommodation), workplace orientation, local registrations (NHS GP, bank account, National Insurance), and a supportive peer mentor.",
+    icon: "heart",
+  },
+  {
+    code: "REQ-06",
+    title: "Recruitment Fee Schedule Settlement upon Placement",
+    summary: "Agreement to settle the professional recruitment placement fee per candidate as scheduled.",
+    details: "Payment of the stipulated recruitment fee per candidate according to the Olorunayo Afigbeirinajo Recruitment Limited Fee Schedule, due only upon successful candidate selection and formal placement confirmation, backed by our 60-day placement guarantee.",
+    icon: "creditCard",
+  },
+];
 
 export const CORE_VALUES = [
   { name: "Integrity", desc: "Honesty and adherence to ethical international recruitment standards in every candidate interaction." },

@@ -1,0 +1,45 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Helper to check admin status
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.admin == true ||
+        request.auth.token.email == "olorunayoafigbeirinajorecruitm@gmail.com"
+      );
+    }
+
+    // Helper to validate file constraints
+    function isValidDoc() {
+      return request.resource.size < 12 * 1024 * 1024 // Max 12MB
+        && (
+          request.resource.contentType.matches('application/pdf') ||
+          request.resource.contentType.matches('image/.*')
+        );
+    }
+
+    // Payment receipts uploaded by candidates
+    match /receipts/{candidateId}/{fileName} {
+      allow read: if true; // Public/Admin verification of receipt
+      allow write: if isValidDoc();
+    }
+
+    // Candidate CVs and professional credential uploads
+    match /documents/{candidateId}/{fileName} {
+      allow read: if true;
+      allow write: if isValidDoc();
+    }
+
+    // Employer verification documents
+    match /employers/{employerId}/{fileName} {
+      allow read: if isAdmin();
+      allow write: if isValidDoc();
+    }
+
+    // Default deny for unspecified paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

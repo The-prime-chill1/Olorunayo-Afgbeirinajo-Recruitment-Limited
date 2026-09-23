@@ -83,12 +83,12 @@ export default function Payment() {
         
         {/* Header */}
         <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
-          <span className="eyebrow"><Icon name="building" size={16} /> Stage 04 · Consultation & Deployment</span>
+          <span className="eyebrow"><Icon name="shieldCheck" size={16} /> Stage 04 · Advisory & Payment Inquiries</span>
           <h1 style={{ fontSize: "2.25rem", fontWeight: 800, color: "var(--navy-950)", marginBottom: "0.5rem" }}>
-            £300 Consultation Fee Bank Transfer
+            Admissions, Advisory &amp; Payment Inquiries
           </h1>
-          <p style={{ fontSize: "1rem", color: "var(--slate-600)" }}>
-            Candidate: <strong>{currentCandidate?.account?.fullName || "Candidate"}</strong> · Required Fee: <strong>£300.00 GBP</strong>
+          <p style={{ fontSize: "1rem", color: "var(--slate-600)", maxWidth: "680px", margin: "0 auto" }}>
+            Candidate: <strong>{currentCandidate?.account?.fullName || "Candidate"}</strong> · <strong>Job Placement is 100% Free</strong>. Contact our admissions team directly for specialized advisory or verified payment instructions.
           </p>
         </div>
 
@@ -113,7 +113,7 @@ export default function Payment() {
                 Payment Confirmed by Administrator
               </h2>
               <span className="badge badge-emerald" style={{ fontSize: "0.875rem", padding: "0.4rem 0.875rem" }}>
-                Status: Verified & Approved · Unlocked Stage 05
+                Status: Verified &amp; Approved · Unlocked Stage 05
               </span>
             </div>
 
@@ -177,13 +177,13 @@ export default function Payment() {
                 <Icon name="clock" size={32} />
               </div>
               <h2 style={{ fontSize: "1.75rem", fontWeight: 800, color: "var(--navy-950)", marginBottom: "0.5rem" }}>
-                Bank Transfer Receipt Under Review
+                Transfer Receipt Under Review
               </h2>
               <span className="badge badge-gold" style={{ fontSize: "0.875rem", padding: "0.4rem 0.875rem" }}>
                 Status: Pending Admin Verification
               </span>
               <p style={{ color: "var(--slate-600)", marginTop: "1rem", maxWidth: "600px", margin: "1rem auto 0 auto", lineHeight: 1.6 }}>
-                Your bank transfer receipt has been successfully received by the <strong>Admin Finance Desk</strong>. Once an administrator audits the transfer and confirms the payment, your profile will automatically proceed to <strong>Stage 05 (International CV Enhancement)</strong>.
+                Your payment reference and proof have been received by the <strong>Admin Finance Desk</strong>. Once verified by management, your profile will advance to <strong>Stage 05 (International CV Enhancement)</strong>.
               </p>
             </div>
 
@@ -205,7 +205,7 @@ export default function Payment() {
                 </div>
                 <div>
                   <span style={{ color: "var(--slate-500)", display: "block" }}>Amount:</span>
-                  <strong>£300.00 GBP (Consultation Fee)</strong>
+                  <strong>£300.00 GBP (Consultation &amp; CV Restructuring)</strong>
                 </div>
                 <div>
                   <span style={{ color: "var(--slate-500)", display: "block" }}>Sender Name:</span>
@@ -233,7 +233,7 @@ export default function Payment() {
             </div>
           </div>
         ) : (
-          /* State 3: Payment Form (Bank Transfer + Receipt Upload) */
+          /* State 3: Payment & Contact Desk */
           <div className="card" style={{ padding: "2.5rem" }}>
 
             {/* Rejection notice if previously rejected */}
@@ -247,66 +247,164 @@ export default function Payment() {
                 marginBottom: "2rem",
                 fontSize: "0.9rem",
               }}>
-                <strong>Verification Note from Administrator:</strong> {currentCandidate?.payment?.rejectionReason || "Please verify bank reference and upload a clearer receipt."}
+                <strong>Verification Note from Administrator:</strong> {currentCandidate?.payment?.rejectionReason || "Please verify bank reference and contact our office for assistance."}
               </div>
             )}
             
-            {/* Prominent Payment Notice Box */}
+            {/* Legal Guarantee & Compliance Card */}
             <div style={{
-              background: "rgba(207, 168, 78, 0.12)",
-              border: "1px solid rgba(207, 168, 78, 0.4)",
+              background: "rgba(16, 185, 129, 0.08)",
+              border: "1px solid rgba(16, 185, 129, 0.3)",
               borderRadius: "12px",
               padding: "1.5rem",
               marginBottom: "2rem",
             }}>
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
-                <Icon name="alertTriangle" size={24} color="var(--gold-700)" style={{ flexShrink: 0, marginTop: "0.15rem" }} />
+              <div style={{ display: "flex", alignItems: "flex-start", gap: "0.85rem" }}>
+                <div style={{
+                  width: "40px", height: "40px", borderRadius: "50%",
+                  background: "rgba(16, 185, 129, 0.15)", color: "var(--emerald-700)",
+                  display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0
+                }}>
+                  <Icon name="shieldCheck" size={22} />
+                </div>
                 <div>
-                  <h3 style={{ fontSize: "1.1rem", fontWeight: 800, color: "var(--navy-950)", marginBottom: "0.5rem" }}>
-                    Important Bank Transfer Notice & Purpose
-                  </h3>
-                  <p style={{ fontSize: "0.875rem", color: "var(--slate-800)", lineHeight: 1.6, marginBottom: "0.75rem" }}>
-                    Payments are accepted <strong>strictly via Direct Bank Transfer</strong>. The <strong>£300 consultation/deployment fee</strong> is required before proceeding to the consultation, international CV enhancement, pre-interview, and verified sponsor matching.
-                  </p>
-                  <p style={{ fontSize: "0.875rem", color: "var(--slate-800)", lineHeight: 1.6, marginBottom: "0.75rem" }}>
-                    The payment is <strong>non-refundable</strong>, subject to applicable law and published terms.
-                  </p>
-                  <div style={{
-                    background: "#ffffff",
-                    border: "1px solid rgba(207, 168, 78, 0.3)",
-                    borderRadius: "8px",
-                    padding: "0.75rem 1rem",
-                    fontSize: "0.8125rem",
-                    color: "var(--navy-950)",
-                  }}>
-                    <strong>Payment does NOT guarantee:</strong>
-                    <ul style={{ paddingLeft: "1.25rem", margin: "0.35rem 0 0 0", color: "var(--slate-700)" }}>
-                      <li>Guaranteed employment or job offer</li>
-                      <li>Guaranteed visa or work permit approval</li>
-                      <li>Guaranteed immigration clearance or relocation</li>
-                    </ul>
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.35rem" }}>
+                    <h3 style={{ fontSize: "1.15rem", fontWeight: 800, color: "var(--navy-950)", margin: 0 }}>
+                      100% Free Job Application &amp; Regulatory Compliance
+                    </h3>
+                    <span className="badge badge-emerald" style={{ fontSize: "0.75rem" }}>UK &amp; ILO Compliant</span>
                   </div>
+                  <p style={{ fontSize: "0.875rem", color: "var(--slate-700)", lineHeight: 1.6, margin: "0.25rem 0 0.75rem 0" }}>
+                    In accordance with the <strong>UK Employment Agencies Act 1973</strong> and international labor regulations, <strong>OARL does not charge work-seekers any fee for job-finding or placement services</strong>. Our staffing fees are paid strictly by reputable employers worldwide.
+                  </p>
+                  <p style={{ fontSize: "0.875rem", color: "var(--slate-700)", lineHeight: 1.6, margin: 0 }}>
+                    You are never required to pay any fee to be submitted to an employer or interviewed. For candidates requesting <strong>optional bespoke services</strong> (such as professional UK NHS-standard CV restructuring, test preparation, or personalized career counseling), all payment arrangements and instructions are handled <strong>directly through our authorized admissions office</strong>.
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* Official Bank Account Details Card */}
+            {/* Contact the Company Directly for Payment & Advisory Card */}
             <div style={{
-              background: "#ffffff",
-              border: "2px solid var(--green-600)",
+              background: "linear-gradient(135deg, rgba(10, 22, 40, 0.03) 0%, rgba(207, 168, 78, 0.08) 100%)",
+              border: "2px solid var(--gold-500)",
               borderRadius: "14px",
               padding: "1.75rem",
               marginBottom: "2.5rem",
-              boxShadow: "0 4px 16px rgba(20, 92, 56, 0.08)",
+              boxShadow: "0 6px 20px rgba(207, 168, 78, 0.12)",
+            }}>
+              <div style={{ textAlign: "center", marginBottom: "1.5rem" }}>
+                <span className="badge badge-gold" style={{ marginBottom: "0.5rem", display: "inline-block" }}>
+                  Direct Management Assistance
+                </span>
+                <h3 style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--navy-950)", margin: "0.25rem 0 0.5rem 0" }}>
+                  Contact OARL Admissions &amp; Finance Directly
+                </h3>
+                <p style={{ color: "var(--slate-600)", fontSize: "0.9rem", maxWidth: "560px", margin: "0 auto" }}>
+                  Speak directly with Pastor Olorunayo Oke or our senior recruitment advisors for approved payment instructions, tailored career guidance, and service invoicing.
+                </p>
+              </div>
+
+              {/* Direct Channels Grid */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "1rem", marginBottom: "1.5rem" }}>
+                
+                {/* WhatsApp Direct */}
+                <a
+                  href={COMPANY_INFO.whatsappDirect || "https://wa.me/447472196526"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-emerald"
+                  style={{
+                    display: "flex", alignItems: "center", justifyContent: "center", gap: "0.6rem",
+                    padding: "0.9rem 1.25rem", textDecoration: "none", borderRadius: "10px", fontWeight: 700, fontSize: "0.9375rem"
+                  }}
+                >
+                  <Icon name="messageSquare" size={18} />
+                  Chat on WhatsApp (+44 7472 196526)
+                </a>
+
+                {/* UK Phone */}
+                <a
+                  href={`tel:${COMPANY_INFO.ukPhone || "+447472196526"}`}
+                  className="btn btn-navy"
+                  style={{
+                    display: "flex", alignItems: "center", justifyContent: "center", gap: "0.6rem",
+                    padding: "0.9rem 1.25rem", textDecoration: "none", borderRadius: "10px", fontWeight: 700, fontSize: "0.9375rem"
+                  }}
+                >
+                  <Icon name="phone" size={18} />
+                  Call London UK: {COMPANY_INFO.ukPhone || "+44 7472 196526"}
+                </a>
+
+                {/* Nigeria Phone */}
+                <a
+                  href={`tel:${COMPANY_INFO.nigeriaPhone || "+2349132168169"}`}
+                  className="btn btn-outline-navy"
+                  style={{
+                    display: "flex", alignItems: "center", justifyContent: "center", gap: "0.6rem",
+                    padding: "0.9rem 1.25rem", textDecoration: "none", borderRadius: "10px", fontWeight: 700, fontSize: "0.9375rem"
+                  }}
+                >
+                  <Icon name="phone" size={18} />
+                  Call Lagos: {COMPANY_INFO.nigeriaPhone || "+234 913 216 8169"}
+                </a>
+
+                {/* Email Desk */}
+                <a
+                  href={`mailto:${COMPANY_INFO.supportEmail}`}
+                  className="btn btn-outline-dark"
+                  style={{
+                    display: "flex", alignItems: "center", justifyContent: "center", gap: "0.6rem",
+                    padding: "0.9rem 1.25rem", textDecoration: "none", borderRadius: "10px", fontWeight: 700, fontSize: "0.9375rem"
+                  }}
+                >
+                  <Icon name="mail" size={18} />
+                  Email Admissions Desk
+                </a>
+              </div>
+
+              {/* Free Continue Banner */}
+              <div style={{
+                background: "#ffffff",
+                border: "1px dashed var(--slate-300)",
+                borderRadius: "10px",
+                padding: "1.25rem",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "1rem",
+                flexWrap: "wrap"
+              }}>
+                <div>
+                  <strong style={{ color: "var(--navy-950)", fontSize: "0.9375rem", display: "block" }}>
+                    Don't require optional advisory services right now?
+                  </strong>
+                  <span style={{ color: "var(--slate-500)", fontSize: "0.8125rem" }}>
+                    You can return to your dashboard and track your profile matching at no charge.
+                  </span>
+                </div>
+                <Link to="/candidate/dashboard" className="btn btn-gold" style={{ padding: "0.65rem 1.25rem", fontWeight: 700, whiteSpace: "nowrap" }}>
+                  Continue Free to Dashboard →
+                </Link>
+              </div>
+            </div>
+
+            {/* Official Bank Account Details Card (For Reference When Instructed) */}
+            <div style={{
+              background: "#ffffff",
+              border: "1px solid var(--slate-200)",
+              borderRadius: "14px",
+              padding: "1.75rem",
+              marginBottom: "2.5rem",
             }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-                  <Icon name="building" size={20} color="var(--green-700)" />
-                  <h3 style={{ fontSize: "1.15rem", fontWeight: 800, color: "var(--navy-950)", margin: 0 }}>
-                    Official Bank Account Details
+                  <Icon name="building" size={20} color="var(--navy-800)" />
+                  <h3 style={{ fontSize: "1.1rem", fontWeight: 800, color: "var(--navy-950)", margin: 0 }}>
+                    Official Bank Account References (For Approved Transfers)
                   </h3>
                 </div>
-                <span className="badge badge-emerald">Verified Company Account</span>
+                <span className="badge badge-emerald">Verified Corporate Accounts</span>
               </div>
 
               {/* UK GBP Account */}

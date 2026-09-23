@@ -5,14 +5,25 @@ import { Icon } from "../../components/Icons";
 import logoImg from "../../assets/logo.jpeg";
 
 export default function EmployerLogin() {
-  const { setActiveRole } = usePlatform();
+  const { setActiveRole, setEmployerUser } = usePlatform();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState("recruitment@stjudehealth.co.uk");
-  const [password, setPassword] = useState("password123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   const handleLogin = (e) => {
     e.preventDefault();
+    if (!email || !password) {
+      setError("Please enter your corporate email and password.");
+      return;
+    }
+    setEmployerUser({
+      companyName: email.split("@")[0].replace(/[._-]/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()) + " (Corporate)",
+      email: email.trim().toLowerCase(),
+      verified: true,
+      postedJobs: [],
+    });
     setActiveRole("employer");
     navigate("/employer/dashboard");
   };

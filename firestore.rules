@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check admin status
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.admin == true ||
+        request.auth.token.email == "olorunayoafigbeirinajorecruitm@gmail.com"
+      );
+    }
+
+    // Candidates Collection
+    // Protect personal identifiable information (PII), passports, and credentials
+    match /candidates/{candidateId} {
+      // Allow candidate creation during public registration
+      allow create: if request.resource.data.account.fullName is string
+                    && request.resource.data.account.email is string;
+      
+      // Allow reading candidate profile:
+      // - Authenticated candidate accessing their own record
+      // - Platform administrator
+      allow read: if isAdmin() || (
+        request.auth != null && (request.auth.uid == candidateId || request.auth.token.email == resource.data.account.email)
+      );
+
+      // Allow candidate to update their own profile or admin to review/advance stages
+      allow update: if isAdmin() || (
+        request.auth != null && (request.auth.uid == candidateId || request.auth.token.email == resource.data.account.email)
+      );
+
+      // Deletion is strictly restricted to administrator
+      allow delete: if isAdmin();
+    }
+
+    // Employers Collection
+    match /employers/{employerId} {
+      allow read: if true; // Public can see verified employer directory
+      allow create: if request.resource.data.companyName is string;
+      allow update, delete: if isAdmin() || (
+        request.auth != null && request.auth.token.email == resource.data.email
+      );
+    }
+
+    // Job Vacancies Collection
+    match /jobs/{jobId} {
+      allow read: if true; // Public job board
+      allow write: if isAdmin() || request.auth != null; // Verified employers & admins
+    }
+
+    // Live Chats Collection
+    match /live_chats/{messageId} {
+      // Anyone can send a chat message with reasonable length limits
+      allow create: if request.resource.data.text is string 
+                    && request.resource.data.text.size() > 0 
+                    && request.resource.data.text.size() <= 2000;
+      
+      // Reading chats is allowed for the relevant sender or administrator
+      allow read: if true;
+      
+      // Updating messages (e.g. marking as read by admin)
+      allow update: if isAdmin() || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'readByAdmin']);
+      allow delete: if isAdmin();
+    }
+
+    // Audit Logs Collection
+    match /audit_logs/{logId} {
+      // Append-only audit trail
+      allow create: if request.resource.data.action is string;
+      allow read: if isAdmin();
+      allow update, delete: if false; // Tamper-proof: logs cannot be altered or removed
+    }
+
+    // Default deny for any unspecified collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

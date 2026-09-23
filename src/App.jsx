@@ -37,6 +37,9 @@ import EmployerPostVacancy from "./pages/employer/PostVacancy";
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 
+// Security Protected Route
+import ProtectedRoute from "./components/ProtectedRoute";
+
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -74,23 +77,23 @@ export default function App() {
           <Route path="/terms" element={<Terms />} />
 
           {/* Candidate Portal Routes */}
-          <Route path="/candidate" element={<CandidateDashboard />} />
+          <Route path="/candidate" element={<ProtectedRoute roleRequired="candidate"><CandidateDashboard /></ProtectedRoute>} />
           <Route path="/candidate/register" element={<CandidateRegister />} />
           <Route path="/candidate/login" element={<CandidateLogin />} />
-          <Route path="/candidate/dashboard" element={<CandidateDashboard />} />
-          <Route path="/candidate/payment" element={<CandidatePayment />} />
+          <Route path="/candidate/dashboard" element={<ProtectedRoute roleRequired="candidate"><CandidateDashboard /></ProtectedRoute>} />
+          <Route path="/candidate/payment" element={<ProtectedRoute roleRequired="candidate"><CandidatePayment /></ProtectedRoute>} />
 
           {/* Employer Portal Routes */}
-          <Route path="/employer" element={<EmployerDashboard />} />
+          <Route path="/employer" element={<ProtectedRoute roleRequired="employer"><EmployerDashboard /></ProtectedRoute>} />
           <Route path="/employer/register" element={<EmployerRegister />} />
           <Route path="/employer/login" element={<EmployerLogin />} />
-          <Route path="/employer/dashboard" element={<EmployerDashboard />} />
-          <Route path="/employer/post-vacancy" element={<EmployerPostVacancy />} />
+          <Route path="/employer/dashboard" element={<ProtectedRoute roleRequired="employer"><EmployerDashboard /></ProtectedRoute>} />
+          <Route path="/employer/post-vacancy" element={<ProtectedRoute roleRequired="employer"><EmployerPostVacancy /></ProtectedRoute>} />
 
           {/* Admin CRM Portal Routes */}
           <Route path="/admin" element={<AdminLogin />} />
           <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/dashboard" element={<ProtectedRoute roleRequired="admin"><AdminDashboard /></ProtectedRoute>} />
 
           {/* 404 Fallback */}
           <Route path="*" element={<NotFound />} />

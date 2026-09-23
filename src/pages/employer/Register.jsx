@@ -7,7 +7,7 @@ import { saveEmployerToFirestore } from "../../firebase/dbService";
 import { logAuditToFirestore } from "../../firebase/dbService";
 
 export default function EmployerRegister() {
-  const { setActiveRole } = usePlatform();
+  const { setActiveRole, setEmployerUser } = usePlatform();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -48,6 +48,19 @@ export default function EmployerRegister() {
         details: `Employer ${formData.companyName} (${formData.email}) registered and stored in Firestore.`,
       });
 
+      const newEmployer = {
+        id: employerId,
+        companyName: formData.companyName,
+        email: formData.email,
+        phone: formData.phone,
+        contactPerson: formData.contactPerson,
+        country: formData.country,
+        industry: formData.industry,
+        website: formData.website,
+        verified: true,
+        postedJobs: [],
+      };
+      setEmployerUser(newEmployer);
       setActiveRole("employer");
       setSubmitted(true);
 
@@ -57,6 +70,17 @@ export default function EmployerRegister() {
     } catch (err) {
       console.error("Employer registration error:", err);
       // Still proceed to dashboard even if Firestore fails
+      setEmployerUser({
+        companyName: formData.companyName,
+        email: formData.email,
+        phone: formData.phone,
+        contactPerson: formData.contactPerson,
+        country: formData.country,
+        industry: formData.industry,
+        website: formData.website,
+        verified: true,
+        postedJobs: [],
+      });
       setActiveRole("employer");
       setSubmitted(true);
       setTimeout(() => {

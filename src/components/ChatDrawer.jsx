@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { usePlatform } from "../context/PlatformContext";
+import { COMPANY_INFO } from "../data";
 import { Icon } from "./Icons";
 
 export default function ChatDrawer({ isOpen, onClose }) {
@@ -100,6 +101,33 @@ export default function ChatDrawer({ isOpen, onClose }) {
         </button>
       </div>
 
+      {/* WhatsApp Fast Direct Bar */}
+      <a
+        href={COMPANY_INFO.whatsappLink || `https://wa.me/${COMPANY_INFO.whatsapp.replace(/[^0-9]/g, "")}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          background: "rgba(37, 211, 102, 0.12)",
+          borderBottom: "1px solid rgba(37, 211, 102, 0.25)",
+          padding: "0.55rem 1rem",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          textDecoration: "none",
+          color: "#4ade80",
+          fontSize: "0.78125rem",
+          fontWeight: 600,
+        }}
+      >
+        <span style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+          <Icon name="messageSquare" size={14} />
+          <span>Prefer WhatsApp? UK Desk ({COMPANY_INFO.whatsapp})</span>
+        </span>
+        <span style={{ fontSize: "0.7rem", background: "#25d366", color: "#040812", padding: "0.15rem 0.5rem", borderRadius: "10px", fontWeight: 700 }}>
+          Open Chat
+        </span>
+      </a>
+
       {/* Messages Area */}
       <div style={{
         flex: 1,
@@ -138,7 +166,7 @@ export default function ChatDrawer({ isOpen, onClose }) {
               lineHeight: 1.5,
               boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
             }}>
-              Hello! Welcome to the Olorunayo Afgbeirinajo Recruitment Limited official support desk. How can we assist you today?
+              Hello! Welcome to the Olorunayo Afigbeirinajo Recruitment Limited official support desk. How can we assist you today?
             </div>
             <span style={{ fontSize: "0.6875rem", color: "var(--slate-500)", marginTop: "0.3rem", display: "block" }}>
               Senior Recruiter · Now
